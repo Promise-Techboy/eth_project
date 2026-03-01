@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ETH Deposit</title>
+  <script src="https://cdn.jsdelivr.net/npm/web3@latest/dist/web3.min.js"></script>
+   <link rel="stylesheet" href="styles/deposit-eth.css">
+</head>
+<body>
+    <button onclick="connectWallet()">Connect MetaMask</button>
+    <input type="number" id="ethAmount" placeholder="Enter amount to deposit (min 0.5 ETH)" step="0.0001" min="2">
+    <button onclick="sendDeposit()">Send Deposit</button>
+    <button onclick="showPopup()">Deposit ETH</button>
+    <div id="message" class="error"></div>
+
+  <div class="overlay" id="popupOverlay"></div>
+  <div class="popup" id="walletPopup">
+    <p><strong>MetaMask not found.</strong></p>
+    <p>Please use <a href="https://www.bybitglobal.com" target="_blank" style="color: #00ffcc">Bybit</a> or <a href="https://www.binance.com" target="_blank" style="color: #00ffcc">Binance</a> to send ETH to:</p>
+    <p id="walletAddress" style="color: #00ffcc">0xd839918308157c912D51085A9eF87F5f3df82a77</p>
+    <button class="copy-btn" onclick="copyAddress()">Copy Address</button>
+    <br><br>
+    <button onclick="closePopup()">OK</button>
+  </div>
+
+  <script src="js/Deposit-eth.js"></script>
+</body>
+</html>

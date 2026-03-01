@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Referral Page</title>
+  <script src="https://cdn.jsdelivr.net/npm/web3@latest/dist/web3.min.js"></script>
+  <style>
+    body {
+      background-color: #1b0036;
+      color: white;
+      font-family: Arial, sans-serif;
+      padding: 2rem;
+      text-align: center;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: #32014f;
+      padding: 2rem;
+      border-radius: 12px;
+    }
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin: 1em 0;
+      border-radius: 6px;
+      border: none;
+      font-size: 1rem;
+    }
+    button {
+      background-color: #00ffcc;
+      color: #1b0036;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .friends {
+      background: #24004c;
+      padding: 1em;
+      margin-top: 1em;
+      border-radius: 8px;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Your Referral Link</h1>
+    <input type="text" id="referralLink" readonly>
+    <button onclick="copyReferral()">Copy Referral Link</button>
+
+    <div class="friends">
+      <h3>Referred Friends</h3>
+      <ul id="friendList"></ul>
+    </div>
+
+    <p id="referralBonus" style="margin-top: 1em;"></p>
+  </div>
+
+  <script>
+    let userAccount;
+
+    async function initReferralPage() {
+      if (typeof window.ethereum === 'undefined') {
+        alert("Please install MetaMask to use referral features.");
+        return;
+      }
+
+      const accounts = await ethereum.request({ method: 'eth_requestAccounts' });
+      userAccount = accounts[0];
+      const referralLink = `${window.location.origin}/?ref=${userAccount}`;
+      document.getElementById('referralLink').value = referralLink;
+
+      const referrals = JSON.parse(localStorage.getItem('referrals_' + userAccount)) || [];
+      const friendList = document.getElementById('friendList');
+      friendList.innerHTML = '';
+
+      referrals.forEach(friend => {
+        const li = document.createElement('li');
+        li.textContent = friend;
+        friendList.appendChild(li);
+      });
+
+      // If 10 referrals, reward with 3 ETH
+      if (referrals.length >= 10) {
+        const currentBalance = parseFloat(localStorage.getItem('ethBalance') || '0');
+        if (!localStorage.getItem('bonusGiven')) {
+          const newBalance = currentBalance + 3;
+          localStorage.setItem('ethBalance', newBalance.toFixed(6));
+          localStorage.setItem('bonusGiven', 'true');
+          document.getElementById('referralBonus').textContent = "🎉 You've earned 3 ETH for 10 referrals!";
+        } else {
+          document.getElementById('referralBonus').textContent = "Referral bonus already added.";
+        }
+      }
+    }
+
+    function copyReferral() {
+      const link = document.getElementById('referralLink').value;
+      navigator.clipboard.writeText(link).then(() => {
+        alert("Referral link copied to clipboard.");
+      });
+    }
+
+    window.onload = initReferralPage;
+  </script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+body {
+  font-family: Arial, sans-serif;
+  background-color: #1b0036;
+  color: #fff;
+  margin: 0;
+  padding: 0;
+}
+
+header {
+  background-color: #32014f;
+  padding: 1em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.wallet {
+  background-color: #5e00a3;
+  padding: 0.5em 1em;
+  border-radius: 8px;
+}
+
+main {
+  padding: 2em;
+}
+
+.stats {
+  background-color: #290055;
+  border-radius: 10px;
+  padding: 2em;
+  margin-bottom: 1.5em;
+}
+
+.stats h2 {
+  margin-top: 0;
+  color: #00ffcc;
+}
+
+.value {
+  font-size: 2em;
+  margin: 0.5em 0;
+}
+
+.section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1em;
+}
+
+.box {
+  flex: 1 1 45%;
+  background-color: #3d0073;
+  padding: 1em;
+  border-radius: 10px;
+}
+
+.eth-logo {
+  display: block;
+  margin: 2em auto;
+  cursor: pointer;
+  width: 100px;
+  transition: transform 0.3s;
+}
+
+.eth-logo:hover {
+  transform: scale(1.1);
+}
+
+.mining-message {
+  text-align: center;
+  font-size: 1.2em;
+  margin-top: 1em;
+  color: #00ffcc;
+}
+
+.withdraw-btn {
+  display: block;
+  margin: 2em auto;
+  padding: 0.8em 1.5em;
+  font-size: 1em;
+  background-color: #00ffcc;
+  color: #000;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  display: none;
+}
+
+.popup-content {
+  background-color: #32014f;
+  padding: 2em;
+  border-radius: 10px;
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+}
+
+.popup-content input {
+  padding: 0.5em;
+  border-radius: 6px;
+  border: none;
+}
+
+.popup-content button {
+  padding: 0.5em;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  background-color: #00ffcc;
+  color: #000;
+  font-weight: bold;
+}
+
+@media (max-width: 600px) {
+  .box {
+    flex: 1 1 100%;
+  }
+}

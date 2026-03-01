@@ -1,0 +1,78 @@
+    body {
+      background: #1b0036;
+      color: white;
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      text-align: center;
+      padding: 2rem;
+    }
+    input, button {
+      padding: 1em;
+      margin: 1em 0;
+      border-radius: 8px;
+      border: none;
+      font-size: 1rem;
+    }
+    button {
+      background-color: #00ffcc;
+      color: #1b0036;
+      cursor: pointer;
+    }
+    .error, .success {
+      margin-top: 1em;
+      font-weight: bold;
+    }
+    .error {
+      color: red;
+    }
+    .success {
+      color: #00ffcc;
+    }
+    .popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #32014f;
+      padding: 2em;
+      border-radius: 10px;
+      display: none;
+      color: white;
+      z-index: 1000;
+      text-align: center;
+      max-width: 90%;
+    }
+    .popup.active {
+      display: block;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 999;
+      display: none;
+    }
+    .overlay.active {
+      display: block;
+    }
+    .copy-btn {
+      background-color: #5500aa;
+      color: white;
+      padding: 0.5em 1em;
+      border: none;
+      border-radius: 5px;
+      margin-top: 1em;
+      cursor: pointer;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }

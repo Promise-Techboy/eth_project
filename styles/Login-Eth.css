@@ -1,0 +1,34 @@
+ body {
+            background-color: #1b0036;
+            color: white;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .login-container {
+            background-color: #32014f;
+            padding: 2em;
+            border-radius: 12px;
+            text-align: center;
+            width: 300px;
+        }
+        input {
+            padding: 10px;
+            width: 100%;
+            margin-top: 1em;
+            border: none;
+            border-radius: 6px;
+        }
+        button {
+            margin-top: 1.5em;
+            padding: 10px 20px;
+            background-color: #00ffcc;
+            border: none;
+            color: black;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+        }

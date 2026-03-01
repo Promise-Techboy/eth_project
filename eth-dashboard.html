@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ethereum Mining Dashboard</title>
+  
+  <link rel="stylesheet" href="styles/dashboard.css" />
+</head>
+<body>
+  <header>
+    <div class="wallet" id="walletName">Wallet: </div>
+    <div id="userEmail">Ethereum Mining Dashboard</div>
+  </header>
+  <main>
+    <section class="stats">
+      <h2>Total Earnings</h2>
+      <div class="value" id="ethEarned">2.000000 ETH</div>
+      <div class="value" id="usdValue">$0.00</div>
+    </section>
+    <img src="eth_logo.png" alt="Ethereum Logo" class="eth-logo" onclick="toggleMining()" />
+    <div class="mining-message" id="miningMessage">Click the Ethereum logo to start mining!</div>
+    <button class="withdraw-btn" onclick="openWithdrawPopup()">Withdraw</button>
+    <section class="section">
+      <div class="box"><strong>Current Mining Speed</strong><p id="miningSpeed">0.00 H/s</p></div>
+      <div class="box"><strong>Active Servers</strong><p>16 / 16</p></div>
+      <div class="box"><strong>ETH Price</strong><p id="ethPrice">$0.00</p></div>
+      <div class="box"><strong>Mining Efficiency</strong><p>99.3%</p></div>
+    </section>
+  </main>
+  <div class="popup" id="withdrawPopup">
+    <div class="popup-content">
+      <input type="text" id="walletAddress" placeholder="Wallet Address" />
+      <input type="number" id="withdrawAmount" placeholder="Amount (ETH)" step="0.000001" min="0" />
+      <button onclick="withdrawFunds()">Submit</button>
+      <button onclick="closeWithdrawPopup()">Cancel</button>
+    </div>
+  </div>
+  <script src="js/dashboard.js"></script>
+   
