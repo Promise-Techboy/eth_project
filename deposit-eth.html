@@ -8,11 +8,16 @@
    <link rel="stylesheet" href="styles/deposit-eth.css">
 </head>
 <body>
-    <button onclick="connectWallet()">Connect MetaMask</button>
-    <input type="number" id="ethAmount" placeholder="Enter amount to deposit (min 0.5 ETH)" step="0.0001" min="2">
-    <button onclick="sendDeposit()">Send Deposit</button>
-    <button onclick="showPopup()">Deposit ETH</button>
-    <div id="message" class="error"></div>
+    <form class="deposit-form" id="depositForm">
+        <h1>ETH Deposit</h1>
+        <button type="button" onclick="connectWallet()" class="btn-connect">Connect MetaMask</button>
+        <div class="form-group">
+            <input type="number" id="ethAmount" placeholder="Enter amount to deposit (min 0.5 ETH)" step="0.0001" min="0.5" required>
+        </div>
+        <button type="submit" onclick="sendDeposit()" class="btn-submit">Send Deposit</button>
+        <button type="button" onclick="showPopup()" class="btn-alternative">Deposit ETH</button>
+        <div id="message" class="error"></div>
+    </form>
 
   <div class="overlay" id="popupOverlay"></div>
   <div class="popup" id="walletPopup">
