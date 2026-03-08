@@ -1,34 +1,103 @@
- body {
+ * {
+            box-sizing: border-box;
+        }
+        
+        body {
             background-color: #1b0036;
             color: white;
             font-family: Arial, sans-serif;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            min-height: 100vh;
             margin: 0;
+            padding: 1em;
         }
+        
         .login-container {
             background-color: #32014f;
             padding: 2em;
             border-radius: 12px;
             text-align: center;
-            width: 300px;
+            width: 100%;
+            max-width: 300px;
         }
+        
+        h2 {
+            margin-top: 0;
+            margin-bottom: 1.5em;
+            font-size: 1.5em;
+        }
+        
         input {
             padding: 10px;
             width: 100%;
             margin-top: 1em;
             border: none;
             border-radius: 6px;
+            font-size: 1em;
         }
+        
         button {
             margin-top: 1.5em;
             padding: 10px 20px;
+            width: 100%;
             background-color: #00ffcc;
             border: none;
             color: black;
             font-weight: bold;
             border-radius: 6px;
             cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s ease;
+        }
+        
+        button:hover {
+            background-color: #00e6b8;
+        }
+        
+        button:active {
+            transform: scale(0.98);
+        }
+        
+        /* Tablet (768px and larger) */
+        @media (min-width: 768px) {
+            .login-container {
+                width: 350px;
+            }
+        }
+        
+        /* Large Desktop (1024px and larger) */
+        @media (min-width: 1024px) {
+            .login-container {
+                width: 400px;
+            }
+        }
+        
+        /* Mobile (below 480px) */
+        @media (max-width: 479px) {
+            body {
+                padding: 0.5em;
+            }
+            
+            .login-container {
+                padding: 1.5em;
+                border-radius: 8px;
+            }
+            
+            h2 {
+                font-size: 1.2em;
+                margin-bottom: 1em;
+            }
+            
+            input {
+                padding: 8px;
+                margin-top: 0.8em;
+                font-size: 16px;
+            }
+            
+            button {
+                margin-top: 1.2em;
+                padding: 8px 16px;
+            }
         }
