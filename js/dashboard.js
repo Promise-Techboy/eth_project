@@ -45,12 +45,66 @@ let mining = false;
     }
 
     function openWithdrawPopup() {
-      document.getElementById('withdrawPopup').style.display = 'flex';
+      document.getElementById('withdrawPopup').classList.add('active');
     }
 
     function closeWithdrawPopup() {
-      document.getElementById('withdrawPopup').style.display = 'none';
+      document.getElementById('withdrawPopup').classList.remove('active');
     }
+
+    // Falling ETH Logo Animation
+    let fallingLogoCount = 0;
+    const maxConcurrentLogos = 5;
+    const fallingContainer = document.querySelector('.falling-background');
+
+    function createFallingLogo() {
+      if (fallingLogoCount >= maxConcurrentLogos) return;
+
+      const logo = document.createElement('div');
+      logo.className = 'falling-eth';
+      logo.textContent = 'Ξ'; // ETH symbol
+      
+      const randomLeft = Math.random() * 100;
+      const randomDuration = Math.random() * 1.5 + 2.5; // 2.5-4 seconds
+      
+      logo.style.left = randomLeft + '%';
+      logo.style.animationDuration = randomDuration + 's';
+      
+      fallingContainer.appendChild(logo);
+      fallingLogoCount++;
+      
+      // Remove logo after animation completes
+      setTimeout(() => {
+        logo.remove();
+        fallingLogoCount--;
+      }, randomDuration * 1000);
+    }
+
+    function startFallingAnimation() {
+      // Create initial falling logos
+      for (let i = 0; i < 2; i++) {
+        setTimeout(() => {
+          createFallingLogo();
+        }, i * 500);
+      }
+
+      // Generate new falling logos at random intervals (5-8 seconds)
+      setInterval(() => {
+        if (Math.random() > 0.3) { // 70% chance to create a logo
+          createFallingLogo();
+        }
+      }, 5000 + Math.random() * 3000);
+    }
+
+    // Start falling animation when page loads
+    startFallingAnimation();
+
+    // Close popup when clicking outside the modal content
+    document.getElementById('withdrawPopup').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('withdrawPopup')) {
+        closeWithdrawPopup();
+      }
+    });
 
     function withdrawFunds() {
       const address = document.getElementById('walletAddress').value.trim();

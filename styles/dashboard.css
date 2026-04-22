@@ -1,89 +1,303 @@
+/* ========================================
+   Base & Body Styling
+   ======================================== */
+
 body {
-  font-family: Arial, sans-serif;
-  background-color: #1b0036;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #1b0036 0%, #2a0052 100%);
   color: #fff;
   margin: 0;
   padding: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
 }
 
+/* ========================================
+   Falling Background Animation
+   ======================================== */
+
+.falling-background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.falling-eth {
+  position: absolute;
+  font-size: 3em;
+  opacity: 0.15;
+  animation: fallDown linear forwards;
+  pointer-events: none;
+  text-shadow: 0 0 10px rgba(0, 255, 204, 0.3);
+}
+
+@keyframes fallDown {
+  0% {
+    transform: translateY(-100px) rotate(0deg);
+    opacity: 0.15;
+  }
+  100% {
+    transform: translateY(100vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* ========================================
+   Header & Navigation
+   ======================================== */
+
 header {
-  background-color: #32014f;
-  padding: 1em;
+  background: linear-gradient(135deg, #32014f 0%, #4a0069 100%);
+  padding: 1.5em 2em;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  box-shadow: 0 8px 32px rgba(0, 255, 204, 0.1);
+  border-bottom: 2px solid rgba(0, 255, 204, 0.2);
+  position: relative;
+  z-index: 10;
+}
+
+header #userEmail {
+  font-size: 1.5em;
+  font-weight: 600;
+  color: #00ffcc;
+  letter-spacing: 0.5px;
 }
 
 .wallet {
-  background-color: #5e00a3;
-  padding: 0.5em 1em;
-  border-radius: 8px;
+  background: linear-gradient(135deg, #5e00a3 0%, #7d1ba9 100%);
+  padding: 0.6em 1.2em;
+  border-radius: 12px;
+  font-weight: 600;
+  box-shadow: 0 4px 15px rgba(0, 255, 204, 0.2);
+  border: 1px solid rgba(0, 255, 204, 0.3);
+  transition: all 0.3s ease;
 }
+
+.wallet:hover {
+  box-shadow: 0 6px 20px rgba(0, 255, 204, 0.4);
+  border-color: rgba(0, 255, 204, 0.5);
+  transform: translateY(-2px);
+}
+
+/* ========================================
+   Main Content Area
+   ======================================== */
 
 main {
   padding: 2em;
+  position: relative;
+  z-index: 10;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
+/* ========================================
+   Stats Section
+   ======================================== */
+
 .stats {
-  background-color: #290055;
-  border-radius: 10px;
-  padding: 2em;
-  margin-bottom: 1.5em;
+  background: linear-gradient(135deg, #290055 0%, #3d0073 100%);
+  border-radius: 16px;
+  padding: 3em 2.5em;
+  margin-bottom: 2.5em;
+  box-shadow: 0 12px 40px rgba(0, 255, 204, 0.15);
+  border: 2px solid rgba(0, 255, 204, 0.15);
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.stats:hover {
+  box-shadow: 0 16px 50px rgba(0, 255, 204, 0.25);
+  border-color: rgba(0, 255, 204, 0.3);
+  transform: translateY(-5px);
 }
 
 .stats h2 {
   margin-top: 0;
+  margin-bottom: 1.5em;
   color: #00ffcc;
+  font-size: 1.8em;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  text-shadow: 0 0 20px rgba(0, 255, 204, 0.3);
 }
 
 .value {
-  font-size: 2em;
-  margin: 0.5em 0;
+  font-size: 2.5em;
+  margin: 0.8em 0;
+  font-weight: 700;
+  color: #00ffcc;
+  text-shadow: 0 0 10px rgba(0, 255, 204, 0.4);
 }
 
-.section {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1em;
-}
-
-.box {
-  flex: 1 1 45%;
-  background-color: #3d0073;
-  padding: 1em;
-  border-radius: 10px;
-}
+/* ========================================
+   Ethereum Logo
+   ======================================== */
 
 .eth-logo {
   display: block;
-  margin: 2em auto;
+  margin: 2.5em auto;
   cursor: pointer;
-  width: 100px;
-  transition: transform 0.3s;
+  width: 120px;
+  height: 120px;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  filter: drop-shadow(0 0 15px rgba(0, 255, 204, 0.3));
 }
 
 .eth-logo:hover {
-  transform: scale(1.1);
+  transform: scale(1.15) rotate(5deg);
+  filter: drop-shadow(0 0 25px rgba(0, 255, 204, 0.6));
 }
+
+.eth-logo:active {
+  transform: scale(0.95) rotate(-2deg);
+}
+
+/* ========================================
+   Mining Message
+   ======================================== */
 
 .mining-message {
   text-align: center;
   font-size: 1.2em;
-  margin-top: 1em;
+  margin-top: 1.5em;
+  margin-bottom: 2em;
   color: #00ffcc;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  animation: fadeInOut 2s ease-in-out infinite;
+}
+
+@keyframes fadeInOut {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+/* ========================================
+   Buttons - Withdraw & Popup
+   ======================================== */
+
+.withdraw-btn,
+.popup-content button {
+  position: relative;
+  padding: 1em 2em;
+  font-size: 1.05em;
+  background: linear-gradient(135deg, #00ffcc 0%, #00e6b8 100%);
+  color: #000;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 6px 20px rgba(0, 255, 204, 0.35);
+  overflow: hidden;
+}
+
+.withdraw-btn::before,
+.popup-content button::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+.withdraw-btn:hover::before,
+.popup-content button:hover::before {
+  width: 300px;
+  height: 300px;
+}
+
+.withdraw-btn:hover,
+.popup-content button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 35px rgba(0, 255, 204, 0.5);
+  background: linear-gradient(135deg, #00ffcc 0%, #00f5d8 100%);
+}
+
+.withdraw-btn:active,
+.popup-content button:active {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 15px rgba(0, 255, 204, 0.4);
 }
 
 .withdraw-btn {
   display: block;
-  margin: 2em auto;
-  padding: 0.8em 1.5em;
-  font-size: 1em;
-  background-color: #00ffcc;
-  color: #000;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
+  margin: 2.5em auto;
+  z-index: 11;
+  position: relative;
 }
+
+/* ========================================
+   Info Boxes Section
+   ======================================== */
+
+.section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5em;
+  margin-top: 2em;
+}
+
+.box {
+  flex: 1 1 45%;
+  background: linear-gradient(135deg, #3d0073 0%, #5e00a3 100%);
+  padding: 2em;
+  border-radius: 14px;
+  box-shadow: 0 8px 25px rgba(0, 255, 204, 0.1);
+  border: 2px solid rgba(0, 255, 204, 0.1);
+  transition: all 0.3s ease;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.box:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 14px 40px rgba(0, 255, 204, 0.25);
+  border-color: rgba(0, 255, 204, 0.3);
+  background: linear-gradient(135deg, #4a1f8e 0%, #6e0fb8 100%);
+}
+
+.box strong {
+  color: #00ffcc;
+  font-size: 1.1em;
+  margin-bottom: 0.8em;
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  text-shadow: 0 0 10px rgba(0, 255, 204, 0.2);
+}
+
+.box p {
+  font-size: 1.6em;
+  margin: 0;
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ========================================
+   Popup Modal
+   ======================================== */
 
 .popup {
   position: fixed;
@@ -91,41 +305,178 @@ main {
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: rgba(0, 0, 0, 0.6);
+  background-color: rgba(0, 0, 0, 0.8);
   display: flex;
   justify-content: center;
   align-items: center;
-  display: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+  z-index: 100;
+}
+
+.popup.active {
+  opacity: 1;
+  visibility: visible;
 }
 
 .popup-content {
-  background-color: #32014f;
-  padding: 2em;
-  border-radius: 10px;
-  width: 300px;
+  background: linear-gradient(135deg, #32014f 0%, #4a0069 100%);
+  padding: 2.5em;
+  border-radius: 16px;
+  width: 90%;
+  max-width: 350px;
   display: flex;
   flex-direction: column;
-  gap: 1em;
+  gap: 1.2em;
+  box-shadow: 0 20px 60px rgba(0, 255, 204, 0.25);
+  border: 2px solid rgba(0, 255, 204, 0.2);
+  animation: popupSlideIn 0.3s ease;
+}
+
+@keyframes popupSlideIn {
+  0% {
+    transform: scale(0.9) translateY(-20px);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
 }
 
 .popup-content input {
-  padding: 0.5em;
-  border-radius: 6px;
-  border: none;
+  padding: 0.9em;
+  border-radius: 10px;
+  border: 2px solid rgba(0, 255, 204, 0.2);
+  background-color: rgba(255, 255, 255, 0.95);
+  color: #000;
+  font-size: 1em;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.popup-content input:focus {
+  outline: none;
+  border-color: #00ffcc;
+  box-shadow: 0 0 15px rgba(0, 255, 204, 0.4);
+  background-color: #fff;
+}
+
+.popup-content input::placeholder {
+  color: #999;
 }
 
 .popup-content button {
-  padding: 0.5em;
-  border-radius: 6px;
-  border: none;
-  cursor: pointer;
-  background-color: #00ffcc;
-  color: #000;
-  font-weight: bold;
+  display: block;
+  position: relative;
+  z-index: 11;
+}
+
+/* ========================================
+   Responsive Design
+   ======================================== */
+
+@media (max-width: 768px) {
+  header {
+    flex-direction: column;
+    gap: 1em;
+    padding: 1.2em;
+  }
+
+  header #userEmail {
+    font-size: 1.2em;
+  }
+
+  main {
+    padding: 1.5em;
+  }
+
+  .stats {
+    padding: 2em 1.5em;
+  }
+
+  .value {
+    font-size: 2em;
+  }
+
+  .section {
+    flex-direction: column;
+  }
+
+  .box {
+    flex: 1 1 100%;
+  }
+
+  .eth-logo {
+    width: 100px;
+    height: 100px;
+  }
+
+  .popup-content {
+    width: 85%;
+    max-width: none;
+  }
+
+  .withdraw-btn {
+    padding: 0.9em 1.8em;
+  }
 }
 
 @media (max-width: 600px) {
+  body {
+    font-size: 0.95em;
+  }
+
+  header {
+    padding: 1em;
+  }
+
+  main {
+    padding: 1em;
+  }
+
+  .stats {
+    padding: 1.5em 1em;
+    margin-bottom: 1.5em;
+  }
+
+  .stats h2 {
+    font-size: 1.4em;
+  }
+
+  .value {
+    font-size: 1.6em;
+  }
+
+  .section {
+    gap: 1em;
+  }
+
   .box {
-    flex: 1 1 100%;
+    padding: 1.5em;
+  }
+
+  .box strong {
+    font-size: 0.95em;
+  }
+
+  .box p {
+    font-size: 1.4em;
+  }
+
+  .eth-logo {
+    width: 80px;
+    height: 80px;
+  }
+
+  .mining-message {
+    font-size: 1em;
+  }
+
+  .withdraw-btn,
+  .popup-content button {
+    padding: 0.8em 1.5em;
+    font-size: 0.95em;
   }
 }
