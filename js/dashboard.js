@@ -27,6 +27,7 @@ let mining = false;
       if (!mining) {
         mining = true;
         document.getElementById('miningMessage').textContent = 'Mining started... Click again to stop.';
+        document.querySelector('.eth-logo').classList.add('mining');
         intervalId = setInterval(() => {
           const speed = (Math.random() * 10 + 5).toFixed(2);
           eth += 0.0001;
@@ -40,6 +41,7 @@ let mining = false;
         clearInterval(intervalId);
         document.getElementById('miningSpeed').textContent = "0.00 H/s";
         document.getElementById('miningMessage').textContent = 'Mining stopped. Click to start again.';
+        document.querySelector('.eth-logo').classList.remove('mining');
         updateETHPrice();
       }
     }

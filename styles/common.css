@@ -1,0 +1,550 @@
+/* ========================================
+   Common Styles & CSS Variables
+   Shared across all pages
+   ======================================== */
+
+:root {
+  /* Color Scheme */
+  --color-primary-dark: #1b0036;
+  --color-primary-medium: #2a0052;
+  --color-primary-light: #32014f;
+  --color-secondary: #5e00a3;
+  --color-accent: #00ffcc;
+  --color-accent-dark: #00e6b8;
+  --color-accent-light: #00f5d8;
+  
+  /* Dark text colors */
+  --color-dark-text: #000;
+  --color-light-text: #fff;
+  --color-muted-text: #999;
+  
+  /* Status colors */
+  --color-success: #00ffcc;
+  --color-error: #ff4444;
+  --color-warning: #ffaa00;
+  --color-info: #0099ff;
+  
+  /* Neutral colors */
+  --color-overlay-dark: rgba(0, 0, 0, 0.8);
+  --color-overlay-light: rgba(0, 0, 0, 0.6);
+  
+  /* Shadow definitions */
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.15);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.2);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.3);
+  --shadow-glow: 0 0 20px rgba(0, 255, 204, 0.4);
+  --shadow-glow-bright: 0 0 40px rgba(0, 255, 204, 0.8);
+  
+  /* Border definitions */
+  --border-accent: 2px solid rgba(0, 255, 204, 0.2);
+  --border-accent-bright: 2px solid rgba(0, 255, 204, 0.5);
+  
+  /* Spacing */
+  --spacing-xs: 0.5rem;
+  --spacing-sm: 1rem;
+  --spacing-md: 1.5rem;
+  --spacing-lg: 2rem;
+  --spacing-xl: 2.5rem;
+  --spacing-2xl: 3rem;
+  
+  /* Border radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  
+  /* Typography */
+  --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: 2rem;
+  --font-size-3xl: 2.5rem;
+  
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  
+  /* Transition timings */
+  --transition-fast: 0.15s ease;
+  --transition-base: 0.3s ease;
+  --transition-slow: 0.5s ease;
+  --transition-slower: 1s ease;
+  
+  /* Z-index scale */
+  --z-background: 1;
+  --z-content: 10;
+  --z-modal: 100;
+  --z-toast: 1000;
+}
+
+/* ========================================
+   Global Reset & Base Styles
+   ======================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-family);
+  background-color: var(--color-primary-dark);
+  color: var(--color-light-text);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* Remove default button styles */
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* Remove default input styles */
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+/* Remove list styles */
+ul,
+ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ========================================
+   Animation Keyframes (Shared)
+   ======================================== */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes slideInUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideInDown {
+  from {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    transform: translateX(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOut {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(400px);
+    opacity: 0;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(400px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    text-shadow: 0 0 10px rgba(0, 255, 204, 0.3);
+  }
+  50% {
+    text-shadow: 0 0 20px rgba(0, 255, 204, 0.6);
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ========================================
+   Utility Classes
+   ======================================== */
+
+/* Display utilities */
+.hidden {
+  display: none !important;
+}
+
+.visible {
+  display: block !important;
+}
+
+.flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.flex-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Text utilities */
+.text-center {
+  text-align: center;
+}
+
+.text-left {
+  text-align: left;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.text-bold {
+  font-weight: var(--font-weight-bold);
+}
+
+.text-muted {
+  color: var(--color-muted-text);
+}
+
+.text-accent {
+  color: var(--color-accent);
+}
+
+.text-error {
+  color: var(--color-error);
+}
+
+.text-success {
+  color: var(--color-success);
+}
+
+/* Spacing utilities */
+.mt-1 { margin-top: var(--spacing-xs); }
+.mt-2 { margin-top: var(--spacing-sm); }
+.mt-3 { margin-top: var(--spacing-md); }
+.mt-4 { margin-top: var(--spacing-lg); }
+
+.mb-1 { margin-bottom: var(--spacing-xs); }
+.mb-2 { margin-bottom: var(--spacing-sm); }
+.mb-3 { margin-bottom: var(--spacing-md); }
+.mb-4 { margin-bottom: var(--spacing-lg); }
+
+.p-1 { padding: var(--spacing-xs); }
+.p-2 { padding: var(--spacing-sm); }
+.p-3 { padding: var(--spacing-md); }
+.p-4 { padding: var(--spacing-lg); }
+
+/* ========================================
+   Button Styles (Base)
+   ======================================== */
+
+.btn {
+  position: relative;
+  padding: 1em 2em;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-base);
+  overflow: hidden;
+  letter-spacing: 0.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transform: translate(-50%, -50%);
+  transition: width var(--transition-slow), height var(--transition-slow);
+}
+
+.btn:hover::before {
+  width: 300px;
+  height: 300px;
+}
+
+/* Primary button */
+.btn--primary {
+  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-dark) 100%);
+  color: var(--color-dark-text);
+  box-shadow: 0 6px 20px rgba(0, 255, 204, 0.35);
+}
+
+.btn--primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 35px rgba(0, 255, 204, 0.5);
+}
+
+.btn--primary:active {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 15px rgba(0, 255, 204, 0.4);
+}
+
+/* Secondary button */
+.btn--secondary {
+  background-color: var(--color-secondary);
+  color: var(--color-light-text);
+  box-shadow: 0 4px 15px rgba(94, 0, 163, 0.3);
+}
+
+.btn--secondary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(94, 0, 163, 0.5);
+}
+
+/* Disabled state */
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* ========================================
+   Input Styles (Base)
+   ======================================== */
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+textarea,
+select {
+  padding: 0.9em;
+  border-radius: var(--radius-sm);
+  border: 2px solid rgba(0, 255, 204, 0.2);
+  background-color: rgba(255, 255, 255, 0.95);
+  color: var(--color-dark-text);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  transition: all var(--transition-base);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-muted-text);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 15px rgba(0, 255, 204, 0.4);
+  background-color: #fff;
+}
+
+/* ========================================
+   Modal/Dialog Styles (Base)
+   ======================================== */
+
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: var(--color-overlay-dark);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: all var(--transition-base);
+  z-index: var(--z-modal);
+}
+
+.modal.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal__content {
+  background: linear-gradient(135deg, var(--color-primary-light) 0%, #4a0069 100%);
+  padding: 2.5em;
+  border-radius: var(--radius-lg);
+  width: 90%;
+  max-width: 350px;
+  box-shadow: 0 20px 60px rgba(0, 255, 204, 0.25);
+  border: var(--border-accent);
+  animation: scaleIn var(--transition-base);
+}
+
+/* ========================================
+   Toast Notification Styles
+   ======================================== */
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  padding: 15px 20px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  z-index: var(--z-toast);
+  font-weight: var(--font-weight-semibold);
+  animation: slideIn var(--transition-base);
+}
+
+.toast--success {
+  background-color: var(--color-success);
+  color: var(--color-dark-text);
+}
+
+.toast--error {
+  background-color: var(--color-error);
+  color: var(--color-light-text);
+}
+
+.toast--warning {
+  background-color: var(--color-warning);
+  color: var(--color-dark-text);
+}
+
+.toast--info {
+  background-color: var(--color-info);
+  color: var(--color-light-text);
+}
+
+/* ========================================
+   Responsive Design Base
+   ======================================== */
+
+@media (max-width: 768px) {
+  :root {
+    --font-size-base: 0.95rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+  }
+
+  .btn {
+    padding: 0.8em 1.5em;
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 600px) {
+  :root {
+    --font-size-base: 0.9rem;
+    --spacing-lg: 1.2rem;
+    --spacing-xl: 1.5rem;
+  }
+
+  .btn {
+    padding: 0.7em 1.2em;
+    font-size: 0.9rem;
+  }
+
+  .modal__content {
+    max-width: 90%;
+  }
+}
