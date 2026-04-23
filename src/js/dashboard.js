@@ -12,16 +12,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const withdrawAddressInput = document.getElementById('walletAddress');
   const withdrawAmountInput = document.getElementById('withdrawAmount');
   const fallingContainer = document.querySelector('.falling-background');
-  const miningLogo = document.querySelector('.eth-logo');
+  function goToDeposit() {
+    window.location.href = 'deposit-eth.html';
+  }
 
-  let eth = parseFloat(localStorage.getItem(CONFIG.STORAGE_KEYS.ETH_BALANCE)) || 2.0;
+  let eth = parseFloat(localStorage.getItem('eth_balance_' + username)) || 0;
   const username = localStorage.getItem(CONFIG.STORAGE_KEYS.ETH_USER) || 'Guest';
   const userEmail = localStorage.getItem(CONFIG.STORAGE_KEYS.ETH_EMAIL) || '';
 
   walletNameEl.textContent = `Wallet: ${sanitizeInput(username)}`;
-  if (userEmail) {
-    userEmailEl.textContent = sanitizeInput(userEmail);
-  }
+  userEmailEl.textContent = `User: ${sanitizeInput(username)}`;
 
   function updateDisplay() {
     ethEarnedEl.textContent = `${formatETH(eth)} ETH`;
@@ -36,6 +36,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function toggleMining() {
+    if (eth <= 0) {
+      alert('Deposit first to start mining.');
+      return;
+    }
     if (!mining) {
       mining = true;
       miningLogo.classList.add('mining');
@@ -45,7 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
         eth += CONFIG.MINING.INCREMENT_PER_SECOND;
         updateDisplay();
         miningSpeedEl.textContent = `${speed} H/s`;
-        localStorage.setItem(CONFIG.STORAGE_KEYS.ETH_BALANCE, formatETH(eth));
+        localStorage.setItem('eth_balance_' + username, formatETH(eth));
         updateETHPrice();
       }, 1000);
     } else {

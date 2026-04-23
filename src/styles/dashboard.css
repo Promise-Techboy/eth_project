@@ -233,6 +233,7 @@ main {
    ======================================== */
 
 .withdraw-btn,
+.deposit-btn,
 .popup-content button {
   position: relative;
   padding: 1em 2em;
@@ -287,6 +288,18 @@ main {
   margin: 2.5em auto;
   z-index: 11;
   position: relative;
+}
+
+.deposit-btn {
+  display: block;
+  margin: 1em auto;
+  z-index: 11;
+  position: relative;
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+}
+
+.deposit-btn:hover {
+  background: linear-gradient(135deg, #ff6b6b 0%, #ff5252 100%);
 }
 
 /* ========================================

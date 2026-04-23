@@ -1,26 +1,27 @@
  function login() {
-            const username = document.getElementById('username').value.trim();
-            const email = document.getElementById('email').value.trim();
-            const password = document.getElementById('password').value;
-            const confirmPassword = document.getElementById('confirm_password').value;
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
 
-            console.log(password);
-            
-            if (!username || !email || !password || !confirmPassword) {
-                alert("Please fill in both name and email.");
-                return;
-            }
+    if (!username || !password) {
+        alert("Please fill in username and password.");
+        return;
+    }
 
+    const storedUser = localStorage.getItem(username);
+    if (!storedUser) {
+        alert("Username not found. Please sign up first.");
+        return;
+    }
 
-            if(password !== confirmPassword) {
-                alert("Password not matched");
-                return;
-            }
+    const userData = JSON.parse(storedUser);
+    if (userData.password !== password) {
+        alert("Incorrect password.");
+        return;
+    }
 
-            localStorage.setItem('ethUser', username);
-            localStorage.setItem('ethEmail', email);
-            window.location.href = "deposit-eth.html";
-        }
+    localStorage.setItem('ethUser', username);
+    window.location.href = "deposit-eth.html";
+}
 
 // Mining animation for ETH logo
 function animateMining() {
