@@ -1,135 +1,164 @@
-let mining = false;
-    let intervalId;
-    let eth = parseFloat(localStorage.getItem('ethBalance')) || 2.0;
-    document.getElementById('ethEarned').textContent = eth.toFixed(6) + " ETH";
+document.addEventListener('DOMContentLoaded', () => {
+  let mining = false;
+  let intervalId;
+  const ethEarnedEl = document.getElementById('ethEarned');
+  const ethPriceEl = document.getElementById('ethPrice');
+  const usdValueEl = document.getElementById('usdValue');
+  const miningMessageEl = document.getElementById('miningMessage');
+  const miningSpeedEl = document.getElementById('miningSpeed');
+  const walletNameEl = document.getElementById('walletName');
+  const userEmailEl = document.getElementById('userEmail');
+  const withdrawPopup = document.getElementById('withdrawPopup');
+  const withdrawAddressInput = document.getElementById('walletAddress');
+  const withdrawAmountInput = document.getElementById('withdrawAmount');
+  const fallingContainer = document.querySelector('.falling-background');
+  const miningLogo = document.querySelector('.eth-logo');
 
-    const username = localStorage.getItem('ethUser') || 'Guest';
-    const userEmail = localStorage.getItem('ethEmail') || '';
-    document.getElementById('walletName').textContent = "Wallet: " + username;
-    if (userEmail) {
-      document.getElementById('userEmail').textContent = userEmail;
-    }
+  let eth = parseFloat(localStorage.getItem(CONFIG.STORAGE_KEYS.ETH_BALANCE)) || 2.0;
+  const username = localStorage.getItem(CONFIG.STORAGE_KEYS.ETH_USER) || 'Guest';
+  const userEmail = localStorage.getItem(CONFIG.STORAGE_KEYS.ETH_EMAIL) || '';
 
-    async function updateETHPrice() {
-      try {
-        const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd');
-        const data = await res.json();
-        const ethPrice = data.ethereum.usd;
-        const usdValue = (eth * ethPrice).toFixed(2);
-        document.getElementById('ethPrice').textContent = `$${ethPrice}`;
-        document.getElementById('usdValue').textContent = `$${usdValue}`;
-      } catch (error) {
-        console.error('Failed to fetch ETH price:', error);
-      }
-    }
+  walletNameEl.textContent = `Wallet: ${sanitizeInput(username)}`;
+  if (userEmail) {
+    userEmailEl.textContent = sanitizeInput(userEmail);
+  }
 
-    function toggleMining() {
-      if (!mining) {
-        mining = true;
-        document.getElementById('miningMessage').textContent = 'Mining started... Click again to stop.';
-        document.querySelector('.eth-logo').classList.add('mining');
-        intervalId = setInterval(() => {
-          const speed = (Math.random() * 10 + 5).toFixed(2);
-          eth += 0.0001;
-          document.getElementById('ethEarned').textContent = eth.toFixed(6) + " ETH";
-          document.getElementById('miningSpeed').textContent = speed + " H/s";
-          localStorage.setItem('ethBalance', eth.toFixed(6));
-          updateETHPrice();
-        }, 1000);
-      } else {
-        mining = false;
-        clearInterval(intervalId);
-        document.getElementById('miningSpeed').textContent = "0.00 H/s";
-        document.getElementById('miningMessage').textContent = 'Mining stopped. Click to start again.';
-        document.querySelector('.eth-logo').classList.remove('mining');
+  function updateDisplay() {
+    ethEarnedEl.textContent = `${formatETH(eth)} ETH`;
+  }
+
+  async function updateETHPrice() {
+    const priceData = await API_MODULE.fetchETHPrice();
+    if (!priceData) return;
+
+    ethPriceEl.textContent = formatUSD(priceData.price);
+    usdValueEl.textContent = formatUSD(eth * priceData.price);
+  }
+
+  function toggleMining() {
+    if (!mining) {
+      mining = true;
+      miningLogo.classList.add('mining');
+      miningMessageEl.textContent = 'Mining started... Click again to stop.';
+      intervalId = setInterval(() => {
+        const speed = (Math.random() * (CONFIG.SPEED.MAX - CONFIG.SPEED.MIN) + CONFIG.SPEED.MIN).toFixed(2);
+        eth += CONFIG.MINING.INCREMENT_PER_SECOND;
+        updateDisplay();
+        miningSpeedEl.textContent = `${speed} H/s`;
+        localStorage.setItem(CONFIG.STORAGE_KEYS.ETH_BALANCE, formatETH(eth));
         updateETHPrice();
+      }, 1000);
+    } else {
+      mining = false;
+      miningLogo.classList.remove('mining');
+      clearInterval(intervalId);
+      miningSpeedEl.textContent = '0.00 H/s';
+      miningMessageEl.textContent = 'Mining stopped. Click to start again.';
+      updateETHPrice();
+    }
+  }
+
+  function openWithdrawPopup() {
+    withdrawPopup.classList.add('active');
+  }
+
+  function closeWithdrawPopup() {
+    withdrawPopup.classList.remove('active');
+  }
+
+  let fallingLogoCount = 0;
+
+  function createFallingLogo() {
+    if (fallingLogoCount >= CONFIG.MINING.MAX_CONCURRENT_FALLING_LOGOS) return;
+
+    const logo = document.createElement('div');
+    logo.className = 'falling-eth';
+    logo.textContent = 'Ξ';
+    logo.style.left = `${Math.random() * 100}%`;
+    logo.style.animationDuration = `${Math.random() * 1.5 + 2.5}s`;
+
+    fallingContainer.appendChild(logo);
+    fallingLogoCount++;
+
+    setTimeout(() => {
+      logo.remove();
+      fallingLogoCount--;
+    }, parseFloat(logo.style.animationDuration) * 1000);
+  }
+
+  function startFallingAnimation() {
+    for (let i = 0; i < 2; i += 1) {
+      setTimeout(createFallingLogo, i * 500);
+    }
+
+    setInterval(() => {
+      if (Math.random() <= CONFIG.MINING.FALLING_LOGO_SPAWN_CHANCE) {
+        createFallingLogo();
       }
-    }
+    }, CONFIG.MINING.FALLING_LOGO_INTERVAL + Math.random() * CONFIG.MINING.FALLING_LOGO_RANDOM_RANGE);
+  }
 
-    function openWithdrawPopup() {
-      document.getElementById('withdrawPopup').classList.add('active');
-    }
+  function withdrawFunds() {
+    const address = withdrawAddressInput.value.trim();
+    const amount = parseFloat(withdrawAmountInput.value);
 
-    function closeWithdrawPopup() {
-      document.getElementById('withdrawPopup').classList.remove('active');
-    }
-
-    // Falling ETH Logo Animation
-    let fallingLogoCount = 0;
-    const maxConcurrentLogos = 5;
-    const fallingContainer = document.querySelector('.falling-background');
-
-    function createFallingLogo() {
-      if (fallingLogoCount >= maxConcurrentLogos) return;
-
-      const logo = document.createElement('div');
-      logo.className = 'falling-eth';
-      logo.textContent = 'Ξ'; // ETH symbol
-      
-      const randomLeft = Math.random() * 100;
-      const randomDuration = Math.random() * 1.5 + 2.5; // 2.5-4 seconds
-      
-      logo.style.left = randomLeft + '%';
-      logo.style.animationDuration = randomDuration + 's';
-      
-      fallingContainer.appendChild(logo);
-      fallingLogoCount++;
-      
-      // Remove logo after animation completes
-      setTimeout(() => {
-        logo.remove();
-        fallingLogoCount--;
-      }, randomDuration * 1000);
-    }
-
-    function startFallingAnimation() {
-      // Create initial falling logos
-      for (let i = 0; i < 2; i++) {
-        setTimeout(() => {
-          createFallingLogo();
-        }, i * 500);
+    if (!isValidETHAddress(address) || !isValidAmount(amount, CONFIG.MINING.MIN_WITHDRAW, eth)) {
+      if (!isValidETHAddress(address)) {
+        showToast(CONFIG.ERRORS.INVALID_ETH_ADDRESS, 'error');
+        return;
       }
 
-      // Generate new falling logos at random intervals (5-8 seconds)
-      setInterval(() => {
-        if (Math.random() > 0.3) { // 70% chance to create a logo
-          createFallingLogo();
+      if (!isValidAmount(amount, CONFIG.MINING.MIN_WITHDRAW, eth)) {
+        if (amount > eth) {
+          showToast(CONFIG.ERRORS.INSUFFICIENT_BALANCE, 'error');
+        } else {
+          showToast(CONFIG.ERRORS.MINIMUM_WITHDRAW, 'error');
         }
-      }, 5000 + Math.random() * 3000);
+        return;
+      }
     }
 
-    // Start falling animation when page loads
-    startFallingAnimation();
+    eth -= amount;
+    localStorage.setItem(CONFIG.STORAGE_KEYS.ETH_BALANCE, formatETH(eth));
+    updateDisplay();
+    closeWithdrawPopup();
+    showToast(`Successfully withdrew ${formatETH(amount)} ETH to ${sanitizeInput(address)}`, 'success');
+    updateETHPrice();
+  }
 
-    // Close popup when clicking outside the modal content
-    document.getElementById('withdrawPopup').addEventListener('click', (e) => {
-      if (e.target === document.getElementById('withdrawPopup')) {
+  function initEventListeners() {
+    miningLogo.addEventListener('click', toggleMining);
+    withdrawPopup.addEventListener('click', (event) => {
+      if (event.target === withdrawPopup) {
         closeWithdrawPopup();
       }
     });
 
-    function withdrawFunds() {
-      const address = document.getElementById('walletAddress').value.trim();
-      const amount = parseFloat(document.getElementById('withdrawAmount').value);
-      if (!address || isNaN(amount) || amount <= 0) {
-        alert('Please enter a valid wallet address and amount.');
-        return;
-      }
-      if(amount < 30) {
-        alert('Minimum withdrawal amount is 30 ETH.');
-        return;
-      }
-      if (amount > eth) {
-        alert('Insufficient ETH balance.');
-        return;
-      }
-      eth -= amount;
-      localStorage.setItem('ethBalance', eth.toFixed(6));
-      document.getElementById('ethEarned').textContent = eth.toFixed(6) + " ETH";
-      closeWithdrawPopup();
-      alert(`Successfully withdrawn ${amount.toFixed(6)} ETH to ${address}`);
-      updateETHPrice();
+    const withdrawButton = document.querySelector('.withdraw-btn');
+    if (withdrawButton) {
+      withdrawButton.addEventListener('click', openWithdrawPopup);
     }
 
-    updateETHPrice();
-    setInterval(updateETHPrice, 60000);
+    const withdrawSubmitButton = withdrawPopup.querySelector('button:nth-of-type(1)');
+    if (withdrawSubmitButton) {
+      withdrawSubmitButton.addEventListener('click', (event) => {
+        event.preventDefault();
+        withdrawFunds();
+      });
+    }
+
+    const withdrawCancelButton = withdrawPopup.querySelector('button:nth-of-type(2)');
+    if (withdrawCancelButton) {
+      withdrawCancelButton.addEventListener('click', (event) => {
+        event.preventDefault();
+        closeWithdrawPopup();
+      });
+    }
+  }
+
+  updateDisplay();
+  updateETHPrice();
+  setInterval(updateETHPrice, CONFIG.API.PRICE_UPDATE_INTERVAL);
+  startFallingAnimation();
+  initEventListeners();
+});
