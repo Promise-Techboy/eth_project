@@ -18,6 +18,35 @@ document.addEventListener('DOMContentLoaded', () => {
     window.location.href = 'deposit-eth.html';
   };
 
+  window.goToProfile = function () {
+    window.location.href = 'profile.html';
+  };
+
+  window.viewTransactionHistory = function () {
+    const username = localStorage.getItem(CONFIG.STORAGE_KEYS.ETH_USER);
+    const history = getTransactionHistory(username);
+    const modal = document.getElementById('transactionModal');
+    const list = document.getElementById('transactionList');
+    
+    if (history.length === 0) {
+      list.innerHTML = '<p class="empty-message">No transactions yet</p>';
+    } else {
+      list.innerHTML = history.map(tx => `
+        <div class="transaction-item">
+          <span class="tx-type">${tx.type}</span>
+          <span class="tx-amount">${formatETH(tx.amount)} ETH</span>
+          <span class="tx-date">${formatDate(tx.timestamp, 'MM/DD/YYYY HH:mm')}</span>
+        </div>
+      `).join('');
+    }
+    
+    modal.style.display = 'flex';
+  };
+
+  window.closeTransactionModal = function () {
+    document.getElementById('transactionModal').style.display = 'none';
+  };
+
   let eth = parseFloat(localStorage.getItem('eth_balance_' + username)) || 0;
 
   walletNameEl.textContent = `Wallet: ${sanitizeInput(username)}`;
@@ -44,6 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
       mining = true;
       miningLogo.classList.add('mining');
       miningMessageEl.textContent = 'Mining started... Click again to stop.';
+      const miningStartBalance = eth;
       intervalId = setInterval(() => {
         const speed = (Math.random() * (CONFIG.SPEED.MAX - CONFIG.SPEED.MIN) + CONFIG.SPEED.MIN).toFixed(2);
         eth += CONFIG.MINING.INCREMENT_PER_SECOND;
@@ -58,6 +88,18 @@ document.addEventListener('DOMContentLoaded', () => {
       clearInterval(intervalId);
       miningSpeedEl.textContent = '0.00 H/s';
       miningMessageEl.textContent = 'Mining stopped. Click to start again.';
+      
+      // Track mining transaction
+      const miningAmount = eth - miningStartBalance;
+      if (miningAmount > 0) {
+        addTransaction(username, {
+          type: 'mining',
+          amount: miningAmount,
+          description: 'Mining earnings',
+          status: 'completed'
+        });
+      }
+      
       updateETHPrice();
     }
   }
@@ -123,7 +165,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     eth -= amount;
-    localStorage.setItem(CONFIG.STORAGE_KEYS.ETH_BALANCE, formatETH(eth));
+    localStorage.setItem('eth_balance_' + username, formatETH(eth));
+    
+    // Track transaction
+    addTransaction(username, {
+      type: 'withdraw',
+      amount: amount,
+      address: address,
+      description: `Withdrawal to ${address}`,
+      status: 'completed'
+    });
+    
     updateDisplay();
     closeWithdrawPopup();
     showToast(`Successfully withdrew ${formatETH(amount)} ETH to ${sanitizeInput(address)}`, 'success');

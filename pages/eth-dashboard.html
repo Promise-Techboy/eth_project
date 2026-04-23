@@ -14,6 +14,11 @@
   <header>
     <div class="wallet" id="walletName">Wallet: </div>
     <div id="userEmail">Ethereum Mining Dashboard</div>
+    <nav class="header-nav">
+      <a href="#" onclick="goToProfile()">Profile</a>
+      <a href="#" onclick="viewTransactionHistory()">Transactions</a>
+      <button onclick="performLogout()" class="logout-btn">Logout</button>
+    </nav>
   </header>
   <main>
     <section class="stats">
@@ -40,8 +45,17 @@
       <button onclick="closeWithdrawPopup()">Cancel</button>
     </div>
   </div>
+  <div class="modal-overlay" id="transactionModal" style="display:none;">
+    <div class="modal-content">
+      <h2>Transaction History</h2>
+      <div id="transactionList" class="transaction-list"></div>
+      <button onclick="closeTransactionModal()" class="btn-secondary">Close</button>
+    </div>
+  </div>
+
   <script src="../src/js/config.js"></script>
   <script src="../src/js/utils.js"></script>
   <script src="../src/js/api.js"></script>
+  <script src="../src/js/session.js"></script>
   <script src="../src/js/dashboard.js"></script>
    

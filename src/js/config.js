@@ -97,6 +97,37 @@ const CONFIG = {
     WITHDRAW_SUCCESS: 'Withdrawal processed successfully!',
     COPY_SUCCESS: 'Address copied to clipboard!',
   },
+
+  // Session Settings
+  SESSION: {
+    TIMEOUT_DURATION: 30 * 60 * 1000, // 30 minutes in milliseconds
+    WARNING_TIME: 5 * 60 * 1000, // 5 minutes before timeout
+    CHECK_INTERVAL: 60 * 1000, // Check every minute
+  },
+
+  // Transaction Settings
+  TRANSACTION: {
+    MAX_HISTORY: 100, // Maximum transactions to keep
+    CATEGORIES: ['mining', 'deposit', 'withdraw', 'referral'],
+  },
+
+  // Encryption Settings
+  ENCRYPTION: {
+    ENABLED: false, // Enable if crypto-js is available
+    ALGORITHM: 'AES',
+  },
+
+  // Analytics Settings
+  ANALYTICS: {
+    TRACK_SESSION_TIME: true,
+    TRACK_MINING_STATS: true,
+    TRACK_USER_ACTIONS: true,
+  },
+
+  // Admin Settings
+  ADMIN: {
+    ADMIN_PASSWORD: 'admin123', // Change in production!
+  },
 };
 
 // Freeze config to prevent accidental modifications

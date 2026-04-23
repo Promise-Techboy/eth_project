@@ -62,6 +62,8 @@ header {
   border-bottom: 2px solid rgba(0, 255, 204, 0.2);
   position: relative;
   z-index: 10;
+  flex-wrap: wrap;
+  gap: 1em;
 }
 
 header #userEmail {
@@ -69,6 +71,132 @@ header #userEmail {
   font-weight: 600;
   color: #00ffcc;
   letter-spacing: 0.5px;
+  flex: 1;
+}
+
+.header-nav {
+  display: flex;
+  gap: 1.5em;
+  align-items: center;
+}
+
+.header-nav a,
+.header-nav button {
+  color: #00ffcc;
+  text-decoration: none;
+  font-weight: 500;
+  padding: 0.5em 1em;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: transparent;
+}
+
+.header-nav a:hover,
+.header-nav button:hover {
+  background: rgba(0, 255, 204, 0.1);
+  border-color: rgba(0, 255, 204, 0.5);
+  transform: translateY(-2px);
+}
+
+.logout-btn {
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%) !important;
+  color: #fff !important;
+  border: none !important;
+}
+
+.logout-btn:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4) !important;
+}
+
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-overlay.active {
+  display: flex;
+}
+
+.modal-content {
+  background: linear-gradient(135deg, #1b0036 0%, #2a0052 100%);
+  padding: 2rem;
+  border-radius: 15px;
+  border: 2px solid rgba(0, 255, 204, 0.3);
+  max-width: 600px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+}
+
+.modal-content h2 {
+  color: #00ffcc;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid rgba(0, 255, 204, 0.3);
+  padding-bottom: 1rem;
+}
+
+.transaction-list {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.transaction-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  margin-bottom: 0.8rem;
+  background: rgba(0, 255, 204, 0.05);
+  border-radius: 8px;
+  border-left: 3px solid #00ffcc;
+}
+
+.tx-type {
+  color: #00ffcc;
+  font-weight: bold;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+
+.tx-amount {
+  color: #fff;
+  font-weight: 500;
+}
+
+.tx-date {
+  color: #999;
+  font-size: 0.9rem;
+}
+
+.empty-message {
+  text-align: center;
+  color: #999;
+  padding: 2rem;
+}
+
+.btn-secondary {
+  background: rgba(0, 255, 204, 0.2);
+  color: #00ffcc;
+  border: 2px solid #00ffcc !important;
+  width: 100%;
+  padding: 0.8rem;
+  margin-top: 1rem;
+}
+
+.btn-secondary:hover {
+  background: rgba(0, 255, 204, 0.3);
 }
 
 .wallet {

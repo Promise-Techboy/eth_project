@@ -199,6 +199,263 @@ function setAuthToken(token) {
 }
 
 /**
+ * Format date to readable format
+ * @param {Date|number} date - Date or timestamp
+ * @param {string} format - Format pattern
+ * @returns {string} Formatted date
+ */
+function formatDate(date, format = 'MM/DD/YYYY HH:mm') {
+  const d = new Date(date);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  const hours = String(d.getHours()).padStart(2, '0');
+  const minutes = String(d.getMinutes()).padStart(2, '0');
+  const seconds = String(d.getSeconds()).padStart(2, '0');
+  
+  return format
+    .replace('YYYY', year)
+    .replace('MM', month)
+    .replace('DD', day)
+    .replace('HH', hours)
+    .replace('mm', minutes)
+    .replace('ss', seconds);
+}
+
+/**
+ * Add transaction to history
+ * @param {string} username - User's username
+ * @param {object} transaction - Transaction details
+ */
+function addTransaction(username, transaction) {
+  const history = JSON.parse(localStorage.getItem('tx_history_' + username)) || [];
+  const tx = {
+    id: Date.now(),
+    timestamp: new Date().toISOString(),
+    ...transaction
+  };
+  history.unshift(tx);
+  
+  // Keep only last 100 transactions
+  if (history.length > CONFIG.TRANSACTION.MAX_HISTORY) {
+    history.pop();
+  }
+  
+  localStorage.setItem('tx_history_' + username, JSON.stringify(history));
+  return tx;
+}
+
+/**
+ * Get transaction history
+ * @param {string} username - User's username
+ * @returns {array} Array of transactions
+ */
+function getTransactionHistory(username) {
+  return JSON.parse(localStorage.getItem('tx_history_' + username)) || [];
+}
+
+/**
+ * Calculate mining statistics
+ * @param {string} username - User's username
+ * @returns {object} Mining stats
+ */
+function calculateMiningStats(username) {
+  const history = getTransactionHistory(username);
+  const miningTxs = history.filter(tx => tx.type === 'mining');
+  const totalMined = miningTxs.reduce((sum, tx) => sum + (tx.amount || 0), 0);
+  const avgPerTx = miningTxs.length > 0 ? totalMined / miningTxs.length : 0;
+  
+  return {
+    totalMined,
+    transactionCount: miningTxs.length,
+    averagePerTransaction: avgPerTx,
+    lastMiningTime: miningTxs.length > 0 ? miningTxs[0].timestamp : null
+  };
+}
+
+/**
+ * Encrypt sensitive data (basic implementation)
+ * @param {string} data - Data to encrypt
+ * @returns {string} Encrypted data
+ */
+function encryptData(data) {
+  if (!CONFIG.ENCRYPTION.ENABLED) {
+    return btoa(data); // Simple base64 encoding
+  }
+  // Use crypto-js if available for AES encryption
+  if (typeof CryptoJS !== 'undefined') {
+    return CryptoJS.AES.encrypt(data, 'secret_key').toString();
+  }
+  return btoa(data);
+}
+
+/**
+ * Decrypt sensitive data
+ * @param {string} data - Data to decrypt
+ * @returns {string} Decrypted data
+ */
+function decryptData(data) {
+  if (!CONFIG.ENCRYPTION.ENABLED) {
+    return atob(data); // Simple base64 decoding
+  }
+  if (typeof CryptoJS !== 'undefined') {
+    return CryptoJS.AES.decrypt(data, 'secret_key').toString(CryptoJS.enc.Utf8);
+  }
+  return atob(data);
+}
+
+/**
+ * Create user profile
+ * @param {string} username - Username
+ * @param {object} profileData - Profile information
+ */
+function createUserProfile(username, profileData = {}) {
+  const profile = {
+    username,
+    createdAt: new Date().toISOString(),
+    lastLogin: new Date().toISOString(),
+    avatar: profileData.avatar || null,
+    theme: profileData.theme || 'dark',
+    notifications: profileData.notifications !== false,
+    ...profileData
+  };
+  
+  localStorage.setItem('profile_' + username, JSON.stringify(profile));
+  return profile;
+}
+
+/**
+ * Get user profile
+ * @param {string} username - Username
+ * @returns {object} User profile
+ */
+function getUserProfile(username) {
+  const profile = localStorage.getItem('profile_' + username);
+  return profile ? JSON.parse(profile) : null;
+}
+
+/**
+ * Update user profile
+ * @param {string} username - Username
+ * @param {object} updates - Fields to update
+ */
+function updateUserProfile(username, updates) {
+  let profile = getUserProfile(username) || createUserProfile(username);
+  profile = { ...profile, ...updates, lastLogin: new Date().toISOString() };
+  localStorage.setItem('profile_' + username, JSON.stringify(profile));
+  return profile;
+}
+
+/**
+ * Sync balance across browser tabs
+ * @param {string} username - Username
+ * @param {number} balance - New balance
+ */
+function syncBalance(username, balance) {
+  localStorage.setItem('eth_balance_' + username, balance.toString());
+  // Dispatch custom event for cross-tab communication
+  window.dispatchEvent(new CustomEvent('balanceUpdated', {
+    detail: { username, balance }
+  }));
+}
+
+/**
+ * Generate invoice/receipt data
+ * @param {string} username - Username
+ * @param {object} transaction - Transaction details
+ * @returns {object} Invoice data
+ */
+function generateInvoice(username, transaction) {
+  return {
+    invoiceId: 'INV-' + Date.now(),
+    username,
+    date: formatDate(new Date(), 'YYYY-MM-DD HH:mm:ss'),
+    type: transaction.type,
+    amount: transaction.amount,
+    description: transaction.description || '',
+    status: transaction.status || 'completed'
+  };
+}
+
+/**
+ * Validate form field
+ * @param {string} fieldName - Field name
+ * @param {string} value - Field value
+ * @returns {object} Validation result
+ */
+function validateField(fieldName, value) {
+  const errors = [];
+  
+  switch(fieldName) {
+    case 'username':
+      if (!value) errors.push('Username is required');
+      if (value.length < CONFIG.VALIDATION.MIN_USERNAME_LENGTH) 
+        errors.push(`Username must be at least ${CONFIG.VALIDATION.MIN_USERNAME_LENGTH} characters`);
+      if (value.length > CONFIG.VALIDATION.MAX_USERNAME_LENGTH)
+        errors.push(`Username cannot exceed ${CONFIG.VALIDATION.MAX_USERNAME_LENGTH} characters`);
+      break;
+      
+    case 'password':
+      if (!value) errors.push('Password is required');
+      if (value.length < CONFIG.VALIDATION.MIN_PASSWORD_LENGTH)
+        errors.push(`Password must be at least ${CONFIG.VALIDATION.MIN_PASSWORD_LENGTH} characters`);
+      break;
+      
+    case 'email':
+      if (!value) errors.push('Email is required');
+      if (!CONFIG.VALIDATION.EMAIL_PATTERN.test(value))
+        errors.push('Please enter a valid email');
+      break;
+      
+    case 'ethAddress':
+      if (!value) errors.push('Ethereum address is required');
+      if (!CONFIG.VALIDATION.ETH_ADDRESS_PATTERN.test(value))
+        errors.push('Please enter a valid Ethereum address');
+      break;
+  }
+  
+  return {
+    isValid: errors.length === 0,
+    errors
+  };
+}
+
+/**
+ * Export user data as JSON
+ * @param {string} username - Username
+ * @returns {string} JSON string of user data
+ */
+function exportUserData(username) {
+  const data = {
+    username,
+    profile: getUserProfile(username),
+    transactions: getTransactionHistory(username),
+    balance: localStorage.getItem('eth_balance_' + username),
+    exportDate: formatDate(new Date(), 'YYYY-MM-DD HH:mm:ss')
+  };
+  
+  return JSON.stringify(data, null, 2);
+}
+
+/**
+ * Download file to user's computer
+ * @param {string} content - File content
+ * @param {string} filename - Filename
+ * @param {string} type - File type
+ */
+function downloadFile(content, filename, type = 'text/plain') {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+/**
  * Clear authentication data
  */
 function clearAuthData() {

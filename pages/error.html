@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error - ETH Miner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1b0036 0%, #2a0052 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .error-container {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 2rem;
+            border-radius: 15px;
+            border: 2px solid rgba(255, 68, 68, 0.3);
+            max-width: 600px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .error-icon {
+            font-size: 4rem;
+            color: #ff4444;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .error-title {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: #ff4444;
+            text-align: center;
+        }
+
+        .error-message {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            color: #ccc;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .error-details {
+            background: rgba(255, 68, 68, 0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid #ff4444;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: #ffaaaa;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            font-size: 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00ffcc 0%, #00e6b8 100%);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 255, 204, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(0, 255, 204, 0.2);
+            color: #00ffcc;
+            border: 2px solid #00ffcc;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 255, 204, 0.3);
+        }
+
+        @media (max-width: 600px) {
+            .error-container {
+                padding: 1.5rem;
+            }
+
+            .error-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+    <link rel="icon" type="image/png" href="../assets/images/no bg.png">
+</head>
+<body>
+    <div class="error-container">
+        <div class="error-icon">⚠️</div>
+        <h1 class="error-title" id="errorTitle">An Error Occurred</h1>
+        <p class="error-message" id="errorMessage">Something went wrong. Please try again later.</p>
+        
+        <div class="error-details" id="errorDetails" style="display: none;"></div>
+        
+        <div class="action-buttons">
+            <a href="../index.html" class="btn btn-primary">Back to Home</a>
+            <button onclick="window.location.reload()" class="btn btn-secondary">Reload Page</button>
+        </div>
+    </div>
+
+    <script>
+        // Get error message from URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const errorTitle = urlParams.get('title') || 'An Error Occurred';
+        const errorMessage = urlParams.get('message') || 'Something went wrong. Please try again later.';
+        const errorDetails = urlParams.get('details');
+
+        document.getElementById('errorTitle').textContent = errorTitle;
+        document.getElementById('errorMessage').textContent = errorMessage;
+
+        if (errorDetails) {
+            const detailsDiv = document.getElementById('errorDetails');
+            detailsDiv.textContent = decodeURIComponent(errorDetails);
+            detailsDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

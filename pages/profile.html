@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile - ETH Miner</title>
+    <link rel="stylesheet" href="../src/styles/common.css">
+    <style>
+        .profile-container {
+            max-width: 600px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: linear-gradient(135deg, rgba(27, 0, 54, 0.9) 0%, rgba(42, 0, 82, 0.9) 100%);
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 255, 204, 0.2);
+            color: #fff;
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid rgba(0, 255, 204, 0.3);
+            padding-bottom: 1.5rem;
+        }
+
+        .profile-header h1 {
+            color: #00ffcc;
+            margin: 0 0 0.5rem 0;
+        }
+
+        .profile-field {
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-field label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #00ffcc;
+            font-weight: bold;
+        }
+
+        .profile-field input,
+        .profile-field select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid rgba(0, 255, 204, 0.3);
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        .profile-field input:focus,
+        .profile-field select:focus {
+            outline: none;
+            border-color: #00ffcc;
+            box-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .stat-box {
+            background: rgba(0, 255, 204, 0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 255, 204, 0.2);
+            text-align: center;
+        }
+
+        .stat-box strong {
+            color: #00ffcc;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00ffcc 0%, #00e6b8 100%);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 255, 204, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(0, 255, 204, 0.2);
+            color: #00ffcc;
+            border: 2px solid #00ffcc;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 255, 204, 0.3);
+        }
+
+        @media (max-width: 600px) {
+            .profile-container {
+                margin: 1rem;
+                padding: 1.5rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <link rel="icon" type="image/png" href="../assets/images/no bg.png">
+</head>
+<body>
+    <div class="profile-container">
+        <div class="profile-header">
+            <h1>My Profile</h1>
+            <p id="profileUsername">Loading...</p>
+        </div>
+
+        <div class="profile-field">
+            <label>Username</label>
+            <input type="text" id="username" readonly>
+        </div>
+
+        <div class="profile-field">
+            <label>Member Since</label>
+            <input type="text" id="memberSince" readonly>
+        </div>
+
+        <div class="profile-field">
+            <label>Theme Preference</label>
+            <select id="themePreference">
+                <option value="dark">Dark Mode</option>
+                <option value="light">Light Mode</option>
+            </select>
+        </div>
+
+        <div class="profile-field">
+            <label>Notifications</label>
+            <input type="checkbox" id="notifications" checked>
+            <label for="notifications" style="display: inline; margin-left: 0.5rem;">Enable Notifications</label>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-box">
+                <strong>Total Mined</strong>
+                <span id="totalMined">0 ETH</span>
+            </div>
+            <div class="stat-box">
+                <strong>Total Withdrawn</strong>
+                <span id="totalWithdrawn">0 ETH</span>
+            </div>
+            <div class="stat-box">
+                <strong>Mining Sessions</strong>
+                <span id="miningSessions">0</span>
+            </div>
+            <div class="stat-box">
+                <strong>Last Login</strong>
+                <span id="lastLogin">Never</span>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+            <button class="btn btn-secondary" onclick="goBack()">Back to Dashboard</button>
+        </div>
+
+        <button class="btn btn-secondary" style="width: 100%; margin-top: 1rem;" onclick="exportData()">Export My Data</button>
+    </div>
+
+    <script src="../src/js/config.js"></script>
+    <script src="../src/js/utils.js"></script>
+    <script src="../src/js/session.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProfileData();
+            loadStats();
+        });
+
+        function loadProfileData() {
+            const username = localStorage.getItem(CONFIG.STORAGE_KEYS.ETH_USER);
+            if (!username) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const profile = getUserProfile(username) || createUserProfile(username);
+
+            document.getElementById('profileUsername').textContent = username;
+            document.getElementById('username').value = username;
+            document.getElementById('memberSince').value = formatDate(profile.createdAt, 'MM/DD/YYYY');
+            document.getElementById('themePreference').value = profile.theme || 'dark';
+            document.getElementById('notifications').checked = profile.notifications !== false;
+            document.getElementById('lastLogin').textContent = formatDate(profile.lastLogin, 'MM/DD/YYYY HH:mm');
+        }
+
+        function loadStats() {
+            const username = localStorage.getItem(CONFIG.STORAGE_KEYS.ETH_USER);
+            const miningStats = calculateMiningStats(username);
+            const history = getTransactionHistory(username);
+
+            document.getElementById('totalMined').textContent = formatETH(miningStats.totalMined) + ' ETH';
+
+            const withdrawals = history.filter(tx => tx.type === 'withdraw');
+            const totalWithdrawn = withdrawals.reduce((sum, tx) => sum + (tx.amount || 0), 0);
+            document.getElementById('totalWithdrawn').textContent = formatETH(totalWithdrawn) + ' ETH';
+
+            document.getElementById('miningSessions').textContent = miningStats.transactionCount;
+        }
+
+        function saveProfile() {
+            const username = localStorage.getItem(CONFIG.STORAGE_KEYS.ETH_USER);
+            const theme = document.getElementById('themePreference').value;
+            const notifications = document.getElementById('notifications').checked;
+
+            updateUserProfile(username, {
+                theme,
+                notifications
+            });
+
+            showToast('Profile saved successfully', 'success');
+        }
+
+        function goBack() {
+            window.location.href = 'eth-dashboard.html';
+        }
+
+        function exportData() {
+            const username = localStorage.getItem(CONFIG.STORAGE_KEYS.ETH_USER);
+            const data = exportUserData(username);
+            downloadFile(data, `eth-profile-${username}-${Date.now()}.json`, 'application/json');
+            showToast('Data exported successfully', 'success');
+        }
+    </script>
+</body>
+</html>

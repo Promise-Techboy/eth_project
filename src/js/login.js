@@ -1,26 +1,61 @@
- function login() {
+ function validateLoginField(fieldName) {
+    const value = document.getElementById(fieldName).value;
+    const validation = validateField(fieldName, value);
+    const errorDiv = document.getElementById(fieldName + '-error');
+    
+    if (!validation.isValid) {
+        errorDiv.textContent = validation.errors[0];
+        errorDiv.style.display = 'block';
+    } else {
+        errorDiv.style.display = 'none';
+        errorDiv.textContent = '';
+    }
+    
+    return validation.isValid;
+}
+
+function login() {
     const username = document.getElementById('username').value.trim();
     const password = document.getElementById('password').value;
 
-    if (!username || !password) {
-        alert("Please fill in username and password.");
+    if (!validateLoginField('username')) {
+        return;
+    }
+
+    if (!validateLoginField('password')) {
         return;
     }
 
     const storedUser = localStorage.getItem(username);
     if (!storedUser) {
-        alert("Username not found. Please sign up first.");
+        document.getElementById('username-error').textContent = 'Username not found. Please sign up first.';
+        document.getElementById('username-error').style.display = 'block';
         return;
     }
 
-    const userData = JSON.parse(storedUser);
-    if (userData.password !== password) {
-        alert("Incorrect password.");
+    try {
+        const userData = JSON.parse(storedUser);
+        const storedPassword = decryptData(userData.password);
+        
+        if (storedPassword !== password) {
+            document.getElementById('password-error').textContent = 'Incorrect password.';
+            document.getElementById('password-error').style.display = 'block';
+            return;
+        }
+    } catch (error) {
+        document.getElementById('password-error').textContent = 'Login error. Please try again.';
+        document.getElementById('password-error').style.display = 'block';
         return;
     }
 
-    localStorage.setItem('ethUser', username);
-    window.location.href = "deposit-eth.html";
+    // Successful login
+    localStorage.setItem(CONFIG.STORAGE_KEYS.ETH_USER, username);
+    updateUserProfile(username, { lastLogin: new Date().toISOString() });
+
+    showToast('Login successful! Redirecting...', 'success');
+    setTimeout(() => {
+        window.location.href = 'eth-dashboard.html';
+    }, 1000);
 }
 
 // Mining animation for ETH logo

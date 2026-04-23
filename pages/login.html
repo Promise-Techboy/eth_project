@@ -12,12 +12,20 @@
     <img src="../assets/images/no bg.png" alt="ETH Logo" class="eth-logo eth-logo-right">
     <div class="login-container">
         <h2><img src="../assets/images/no bg.png" alt="ETH Logo" class="header-logo"> Login to ETH</h2>
-        <input type="text" id="username" placeholder="Enter your username" />
-        <input type="password" id="password" placeholder="Enter password">
+        <div class="form-group">
+            <input type="text" id="username" placeholder="Enter your username" onblur="validateLoginField('username')"/>
+            <div class="error-message" id="username-error"></div>
+        </div>
+        <div class="form-group">
+            <input type="password" id="password" placeholder="Enter password" onblur="validateLoginField('password')"/>
+            <div class="error-message" id="password-error"></div>
+        </div>
         <button onclick="login()">Login</button>
         <p>Don't have an account? <a href="registration.html">Sign up here</a></p>
     </div>
 
+    <script src="../src/js/config.js"></script>
+    <script src="../src/js/utils.js"></script>
     <script src="../src/js/login.js"></script>    
 </body>
 </html>
