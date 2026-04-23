@@ -89,7 +89,7 @@ const API_MODULE = (() => {
       if (!response.ok) {
         if (response.status === 401) {
           clearAuthData();
-          window.location.href = '/login-to-eth.html';
+          window.location.href = 'login-to-eth.html';
           return null;
         }
         throw new Error(`API Error: ${response.status}`);
