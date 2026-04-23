@@ -12,13 +12,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const withdrawAddressInput = document.getElementById('walletAddress');
   const withdrawAmountInput = document.getElementById('withdrawAmount');
   const fallingContainer = document.querySelector('.falling-background');
-  function goToDeposit() {
-    window.location.href = 'deposit-eth.html';
-  }
-
-  let eth = parseFloat(localStorage.getItem('eth_balance_' + username)) || 0;
   const username = localStorage.getItem(CONFIG.STORAGE_KEYS.ETH_USER) || 'Guest';
   const userEmail = localStorage.getItem(CONFIG.STORAGE_KEYS.ETH_EMAIL) || '';
+  window.goToDeposit = function () {
+    window.location.href = 'deposit-eth.html';
+  };
+
+  let eth = parseFloat(localStorage.getItem('eth_balance_' + username)) || 0;
 
   walletNameEl.textContent = `Wallet: ${sanitizeInput(username)}`;
   userEmailEl.textContent = `User: ${sanitizeInput(username)}`;
@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
     usdValueEl.textContent = formatUSD(eth * priceData.price);
   }
 
-  function toggleMining() {
+  window.toggleMining = function () {
     if (eth <= 0) {
       alert('Deposit first to start mining.');
       return;
@@ -62,13 +62,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function openWithdrawPopup() {
+  window.openWithdrawPopup = function () {
     withdrawPopup.classList.add('active');
-  }
+  };
 
-  function closeWithdrawPopup() {
+  window.closeWithdrawPopup = function () {
     withdrawPopup.classList.remove('active');
-  }
+  };
 
   let fallingLogoCount = 0;
 
@@ -102,7 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }, CONFIG.MINING.FALLING_LOGO_INTERVAL + Math.random() * CONFIG.MINING.FALLING_LOGO_RANDOM_RANGE);
   }
 
-  function withdrawFunds() {
+  window.withdrawFunds = function () {
     const address = withdrawAddressInput.value.trim();
     const amount = parseFloat(withdrawAmountInput.value);
 
