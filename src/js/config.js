@@ -126,7 +126,7 @@ const CONFIG = {
 
   // Admin Settings
   ADMIN: {
-    ADMIN_PASSWORD: 'admin123', // Change in production!
+    ADMIN_PASSWORD: 'admin@1134softdev', // Change in production!
   },
 };
 

@@ -66,6 +66,27 @@ header {
   gap: 1em;
 }
 
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+
+.header-avatar {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  border: 2px solid #00ffcc;
+  object-fit: cover;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.header-avatar:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 15px rgba(0, 255, 204, 0.5);
+}
+
 header #userEmail {
   font-size: 1.5em;
   font-weight: 600;

@@ -12,8 +12,11 @@
 <body>
   <div class="falling-background"></div>
   <header>
-    <div class="wallet" id="walletName">Wallet: </div>
-    <div id="userEmail">Ethereum Mining Dashboard</div>
+    <div class="user-info">
+      <img id="dashboardAvatar" class="header-avatar" src="" alt="Avatar" onclick="goToProfile()">
+      <div class="wallet" id="walletName">Wallet: </div>
+      <div id="userEmail">Ethereum Mining Dashboard</div>
+    </div>
     <nav class="header-nav">
       <a href="#" onclick="goToProfile()">Profile</a>
       <a href="#" onclick="viewTransactionHistory()">Transactions</a>

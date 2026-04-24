@@ -52,6 +52,21 @@ document.addEventListener('DOMContentLoaded', () => {
   walletNameEl.textContent = `Wallet: ${sanitizeInput(username)}`;
   userEmailEl.textContent = `User: ${sanitizeInput(username)}`;
 
+  // Load user avatar
+  function loadDashboardAvatar() {
+    const avatarEl = document.getElementById('dashboardAvatar');
+    if (!avatarEl) return;
+    
+    const profile = getUserProfile(username);
+    if (profile && profile.avatar) {
+      avatarEl.src = profile.avatar;
+    } else {
+      // Generate random cartoon avatar
+      avatarEl.src = `https://api.dicebear.com/7.x/fun-emoji/svg?seed=${encodeURIComponent(username)}&backgroundColor=b6e3f4,c0aede,d1d4f9`;
+    }
+  }
+  loadDashboardAvatar();
+
   function updateDisplay() {
     ethEarnedEl.textContent = `${formatETH(eth)} ETH`;
   }
