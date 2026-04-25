@@ -1,8 +1,7 @@
-POST /api/auth/login
-{
-  "username": "softdev",
-  "password": "soft@1234"
-}/**
+/**
+ * Admin Routes
+ * Administrative functions and analytics
+ */
  * Admin Routes
  * Administrative functions and analytics
  */

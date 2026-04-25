@@ -8,6 +8,7 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const Transaction = require('../models/Transaction');
 const { validateRegistration, validateLogin } = require('../middleware/validation');
+const { auth } = require('../middleware/auth');
 
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
@@ -155,7 +156,7 @@ router.post('/logout', (req, res) => {
 });
 
 // GET /api/auth/verify
-router.get('/verify', require('../middleware/auth'), async (req, res) => {
+router.get('/verify', auth, async (req, res) => {
   try {
     const user = await User.findById(req.user.id);
     if (!user) {
@@ -197,11 +198,7 @@ router.post('/create-admin', async (req, res) => {
       return res.status(400).json({ error: 'Admin already exists' });
     }
 
-    const     POST /api/auth/login
-    {
-      "username": "admin",
-      "password": "yourpassword"
-    }admin = new User({
+    const admin = new User({
       username,
       email,
       password,
