@@ -235,94 +235,145 @@
     <script src="../src/js/config.js"></script>
     <script src="../src/js/utils.js"></script>
     <script>
-        // Admin password check
-        function checkAdminAccess() {
-            const adminPass = prompt('Enter admin password:');
-            if (adminPass !== CONFIG.ADMIN.ADMIN_PASSWORD) {
-                alert('Invalid admin password!');
-                window.location.href = '../index.html';
-                return false;
-            }
-            return true;
-        }
+        const API_BASE = 'http://localhost:3000/api';
+        let authToken = localStorage.getItem('adminToken');
 
-        if (!checkAdminAccess()) {
-            throw new Error('Unauthorized access');
-        }
-
-        document.addEventListener('DOMContentLoaded', function() {
-            loadDashboardData();
-            loadSystemInfo();
-        });
-
-        function loadDashboardData() {
-            let totalUsers = 0;
-            let totalMined = 0;
-            let totalWithdrawn = 0;
-            let users = [];
-
-            // Scan localStorage for user data
-            for (let i = 0; i < localStorage.length; i++) {
-                const key = localStorage.key(i);
+        // Check admin access
+        async function checkAdminAccess() {
+            if (!authToken) {
+                const username = prompt('Enter admin username:');
+                const password = prompt('Enter admin password:');
                 
-                if (key.startsWith('ethUser_')) {
-                    const username = key.replace('ethUser_', '');
-                    const balance = localStorage.getItem('eth_balance_' + username) || 0;
-                    const profile = getUserProfile(username);
-                    const history = getTransactionHistory(username);
-
-                    totalUsers++;
-
-                    const mined = history.filter(tx => tx.type === 'mining')
-                        .reduce((sum, tx) => sum + (tx.amount || 0), 0);
-                    const withdrawn = history.filter(tx => tx.type === 'withdraw')
-                        .reduce((sum, tx) => sum + (tx.amount || 0), 0);
-
-                    totalMined += mined;
-                    totalWithdrawn += withdrawn;
-
-                    users.push({
-                        username,
-                        balance: parseFloat(balance),
-                        mined,
-                        withdrawn,
-                        transactions: history.length,
-                        joined: profile ? profile.createdAt : 'Unknown'
+                try {
+                    const response = await fetch(`${API_BASE}/auth/login`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, password })
                     });
+                    
+                    const data = await response.json();
+                    
+                    if (!response.ok) {
+                        alert(data.error || 'Login failed');
+                        window.location.href = '../index.html';
+                        return false;
+                    }
+                    
+                    if (!data.user.isAdmin) {
+                        alert('Admin access required');
+                        window.location.href = '../index.html';
+                        return false;
+                    }
+                    
+                    authToken = data.token;
+                    localStorage.setItem('adminToken', authToken);
+                    localStorage.setItem('ethUser', username);
+                    return true;
+                } catch (error) {
+                    alert('Cannot connect to server. Make sure backend is running on port 3000');
+                    window.location.href = '../index.html';
+                    return false;
                 }
             }
+            
+            // Verify token is still valid
+            try {
+                const response = await fetch(`${API_BASE}/auth/verify`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                
+                if (!response.ok) {
+                    localStorage.removeItem('adminToken');
+                    return checkAdminAccess();
+                }
+                
+                const data = await response.json();
+                if (!data.user.isAdmin) {
+                    alert('Admin access required');
+                    window.location.href = '../index.html';
+                    return false;
+                }
+                
+                return true;
+            } catch (error) {
+                localStorage.removeItem('adminToken');
+                return checkAdminAccess();
+            }
+        }
 
-            // Update stats
-            document.getElementById('totalUsers').textContent = totalUsers;
-            document.getElementById('totalMined').textContent = formatETH(totalMined) + ' ETH';
-            document.getElementById('totalWithdrawn').textContent = formatETH(totalWithdrawn) + ' ETH';
-            document.getElementById('activeMiners').textContent = users.filter(u => u.balance > 0).length;
+        async function init() {
+            if (!await checkAdminAccess()) return;
+            
+            loadDashboardData();
+            loadSystemInfo();
+        }
 
-            // Populate user list
-            const userList = document.getElementById('userList');
-            if (users.length === 0) {
-                userList.innerHTML = '<p style="text-align: center; color: #999;">No users found</p>';
-            } else {
-                userList.innerHTML = users.map(user => `
+        init();
+
+        async function loadDashboardData() {
+            try {
+                // Get admin stats from backend
+                const response = await fetch(`${API_BASE}/admin/stats`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                
+                if (!response.ok) throw new Error('Failed to load stats');
+                const stats = await response.json();
+                
+                // Update stats display
+                document.getElementById('totalUsers').textContent = stats.users.total;
+                document.getElementById('totalMined').textContent = stats.balances.totalMined.toFixed(6) + ' ETH';
+                document.getElementById('totalWithdrawn').textContent = stats.balances.totalWithdrawn.toFixed(6) + ' ETH';
+                document.getElementById('activeMiners').textContent = stats.users.active;
+
+                // Load users list
+                loadUsersList();
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                document.getElementById('totalUsers').textContent = 'Error';
+            }
+        }
+
+        async function loadUsersList() {
+            try {
+                const response = await fetch(`${API_BASE}/admin/users?limit=50`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                
+                if (!response.ok) throw new Error('Failed to load users');
+                const data = await response.json();
+                
+                const userList = document.getElementById('userList');
+                
+                if (data.users.length === 0) {
+                    userList.innerHTML = '<p style="text-align: center; color: #999;">No users found</p>';
+                    return;
+                }
+                
+                userList.innerHTML = data.users.map(user => `
                     <div class="user-item">
                         <div class="user-info">
-                            <strong>${user.username}</strong>
-                            <span>Joined: ${formatDate(user.joined, 'MM/DD/YYYY')}</span>
-                            <span>Transactions: ${user.transactions}</span>
+                            <span class="user-name">${user.username}</span>
+                            <span class="user-email">${user.email}</span>
+                            <span class="user-joined">Joined: ${new Date(user.createdAt).toLocaleDateString()}</span>
                         </div>
-                        <div>
-                            <span class="user-balance">Balance: ${formatETH(user.balance)} ETH</span>
+                        <div class="user-stats">
+                            <span class="user-balance">${user.balance.toFixed(6)} ETH</span>
+                            <span>Mined: ${user.totalMined.toFixed(6)} ETH</span>
+                            <span>Sessions: ${user.miningSessions}</span>
                         </div>
                     </div>
                 `).join('');
+            } catch (error) {
+                console.error('Error loading users:', error);
             }
         }
 
         function loadSystemInfo() {
-            document.getElementById('miningIncrement').textContent = CONFIG.MINING.INCREMENT_PER_SECOND + ' ETH/s';
-            document.getElementById('minWithdraw').textContent = CONFIG.MINING.MIN_WITHDRAW + ' ETH';
-            document.getElementById('sessionTimeout').textContent = Math.round(CONFIG.SESSION.TIMEOUT_DURATION / 60000) + ' minutes';
-            document.getElementById('maxTransactions').textContent = CONFIG.TRANSACTION.MAX_HISTORY;
+            document.getElementById('miningIncrement').textContent = '0.0001 ETH/s';
+            document.getElementById('minWithdraw').textContent = '30 ETH';
+            document.getElementById('sessionTimeout').textContent = '30 minutes';
+            document.getElementById('maxTransactions').textContent = '100';
         }
 
         function refreshData() {
@@ -330,35 +381,36 @@
             showToast('Data refreshed', 'success');
         }
 
-        function exportAllData() {
-            const data = {
-                exportDate: formatDate(new Date(), 'YYYY-MM-DD HH:mm:ss'),
-                config: CONFIG,
-                users: [],
-                stats: {
-                    totalUsers: document.getElementById('totalUsers').textContent,
-                    totalMined: document.getElementById('totalMined').textContent,
-                    totalWithdrawn: document.getElementById('totalWithdrawn').textContent
-                }
-            };
+        async function exportAllData() {
+            try {
+                // Get all users from backend
+                const response = await fetch(`${API_BASE}/admin/users?limit=1000`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                
+                if (!response.ok) throw new Error('Failed to export data');
+                const data = await response.json();
+                
+                const exportData = {
+                    exportDate: new Date().toISOString(),
+                    stats: {
+                        totalUsers: document.getElementById('totalUsers').textContent,
+                        totalMined: document.getElementById('totalMined').textContent,
+                        totalWithdrawn: document.getElementById('totalWithdrawn').textContent
+                    },
+                    users: data.users
+                };
 
-            for (let i = 0; i < localStorage.length; i++) {
-                const key = localStorage.key(i);
-                if (key.startsWith('eth_balance_')) {
-                    const username = key.replace('eth_balance_', '');
-                    data.users.push({
-                        username,
-                        profile: getUserProfile(username),
-                        transactions: getTransactionHistory(username)
-                    });
-                }
+                downloadFile(JSON.stringify(exportData, null, 2), `admin-export-${Date.now()}.json`, 'application/json');
+                showToast('Data exported successfully', 'success');
+            } catch (error) {
+                console.error('Export error:', error);
+                showToast('Export failed: ' + error.message, 'error');
             }
-
-            downloadFile(JSON.stringify(data, null, 2), `admin-export-${Date.now()}.json`, 'application/json');
-            showToast('Data exported successfully', 'success');
         }
 
         function adminLogout() {
+            localStorage.removeItem('adminToken');
             window.location.href = '../index.html';
         }
     </script>
