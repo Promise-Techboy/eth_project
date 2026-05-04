@@ -17,6 +17,7 @@ const userRoutes = require('./routes/user');
 const transactionRoutes = require('./routes/transaction');
 const miningRoutes = require('./routes/mining');
 const adminRoutes = require('./routes/admin');
+const taskRoutes = require('./routes/task');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -65,6 +66,7 @@ app.use('/api/user', userRoutes);
 app.use('/api/transaction', transactionRoutes);
 app.use('/api/mining', miningRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/tasks', taskRoutes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {
