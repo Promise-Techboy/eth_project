@@ -48,6 +48,21 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   let eth = parseFloat(localStorage.getItem('eth_balance_' + username)) || 0;
+  let miningStartTime = parseInt(localStorage.getItem('mining_start_time_' + username)) || 0;
+  let miningPausedAt = parseFloat(localStorage.getItem('mining_paused_at_' + username)) || 0;
+
+  // Restore mining session if was in progress
+  if (miningStartTime > 0 && miningPausedAt > 0) {
+    // Calculate accumulated ETH while away
+    const timeAway = Math.floor((Date.now() - miningStartTime) / 1000);
+    const accumulatedETH = timeAway * CONFIG.MINING.INCREMENT_PER_SECOND;
+    eth += accumulatedETH;
+    miningStartTime = 0;
+    miningPausedAt = 0;
+    localStorage.removeItem('mining_start_time_' + username);
+    localStorage.removeItem('mining_paused_at_' + username);
+    localStorage.setItem('eth_balance_' + username, formatETH(eth));
+  }
 
   walletNameEl.textContent = `Wallet: ${sanitizeInput(username)}`;
   userEmailEl.textContent = `User: ${sanitizeInput(username)}`;
@@ -72,11 +87,15 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function updateETHPrice() {
-    const priceData = await API_MODULE.fetchETHPrice();
-    if (!priceData) return;
-
-    ethPriceEl.textContent = formatUSD(priceData.price);
-    usdValueEl.textContent = formatUSD(eth * priceData.price);
+    showGlobalSpinner();
+    try {
+      const priceData = await API_MODULE.fetchETHPrice();
+      if (!priceData) return;
+      ethPriceEl.textContent = formatUSD(priceData.price);
+      usdValueEl.textContent = formatUSD(eth * priceData.price);
+    } finally {
+      hideGlobalSpinner();
+    }
   }
 
   window.toggleMining = function () {
@@ -89,6 +108,12 @@ document.addEventListener('DOMContentLoaded', () => {
       miningLogo.classList.add('mining');
       miningMessageEl.textContent = 'Mining started... Click again to stop.';
       const miningStartBalance = eth;
+      
+      // Save mining start time for persistence
+      miningStartTime = Date.now();
+      localStorage.setItem('mining_start_time_' + username, miningStartTime);
+      localStorage.setItem('mining_paused_at_' + username, '0');
+      
       intervalId = setInterval(() => {
         const speed = (Math.random() * (CONFIG.SPEED.MAX - CONFIG.SPEED.MIN) + CONFIG.SPEED.MIN).toFixed(2);
         eth += CONFIG.MINING.INCREMENT_PER_SECOND;
@@ -103,6 +128,11 @@ document.addEventListener('DOMContentLoaded', () => {
       clearInterval(intervalId);
       miningSpeedEl.textContent = '0.00 H/s';
       miningMessageEl.textContent = 'Mining stopped. Click to start again.';
+      
+      // Clear mining persistence
+      miningStartTime = 0;
+      localStorage.removeItem('mining_start_time_' + username);
+      localStorage.removeItem('mining_paused_at_' + username);
       
       // Track mining transaction
       const miningAmount = eth - miningStartBalance;
@@ -179,19 +209,66 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    eth -= amount;
-    localStorage.setItem('eth_balance_' + username, formatETH(eth));
-    
-    // Track transaction
-    addTransaction(username, {
-      type: 'withdraw',
-      amount: amount,
-      address: address,
-      description: `Withdrawal to ${address}`,
-      status: 'completed'
+    // Show confirmation dialog
+    showConfirmDialog(
+      'Confirm Withdrawal',
+      `Are you sure you want to withdraw ${amount} ETH to address ${address.substring(0, 6)}...${address.substring(address.length - 4)}?`,
+      async () => {
+        showGlobalSpinner();
+        try {
+          // User confirmed
+          eth -= amount;
+          localStorage.setItem('eth_balance_' + username, formatETH(eth));
+          // Track transaction
+          addTransaction(username, {
+            type: 'withdraw',
+            amount: amount,
+            address: address,
+            description: `Withdrawal to ${address}`,
+            status: 'completed'
+          });
+          updateDisplay();
+          updateETHPrice();
+          showToast(`Successfully withdrew ${amount} ETH`, 'success');
+        } finally {
+          hideGlobalSpinner();
+        }
+      },
+      () => {
+        // User cancelled - do nothing
+      }
+    );
+  }
+
+  // Confirmation dialog function
+  function showConfirmDialog(title, message, onConfirm, onCancel) {
+    const existingDialog = document.querySelector('.confirm-dialog');
+    if (existingDialog) existingDialog.remove();
+
+    const dialog = document.createElement('div');
+    dialog.className = 'confirm-dialog';
+    dialog.innerHTML = `
+      <div class="confirm-dialog-content">
+        <h3>${title}</h3>
+        <p>${message}</p>
+        <div class="confirm-dialog-buttons">
+          <button class="btn btn-confirm" id="confirmYes">Confirm</button>
+          <button class="btn btn-cancel" id="confirmNo">Cancel</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(dialog);
+
+    document.getElementById('confirmYes').addEventListener('click', () => {
+      dialog.remove();
+      if (onConfirm) onConfirm();
     });
-    
-    updateDisplay();
+
+    document.getElementById('confirmNo').addEventListener('click', () => {
+      dialog.remove();
+      if (onCancel) onCancel();
+    });
+  }
     closeWithdrawPopup();
     showToast(`Successfully withdrew ${formatETH(amount)} ETH to ${sanitizeInput(address)}`, 'success');
     updateETHPrice();
@@ -233,3 +310,21 @@ document.addEventListener('DOMContentLoaded', () => {
   startFallingAnimation();
   initEventListeners();
 });
+
+// Spinner helpers
+function showGlobalSpinner() {
+  let spinner = document.getElementById('globalSpinner');
+  if (!spinner) {
+    spinner = document.createElement('div');
+    spinner.id = 'globalSpinner';
+    spinner.className = 'spinner-overlay';
+    spinner.innerHTML = '<div class="spinner"></div>';
+    document.body.appendChild(spinner);
+  }
+  spinner.style.display = 'flex';
+}
+
+function hideGlobalSpinner() {
+  const spinner = document.getElementById('globalSpinner');
+  if (spinner) spinner.style.display = 'none';
+}

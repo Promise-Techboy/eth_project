@@ -3,49 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <title>Referral Page</title>
+  <link rel="stylesheet" href="../src/styles/referral.css">
   <link rel="icon" type="image/png" href="../assets/images/no bg.png">
   <script src="https://cdn.jsdelivr.net/npm/web3@latest/dist/web3.min.js"></script>
-  <style>
-    body {
-      background-color: #1b0036;
-      color: white;
-      font-family: Arial, sans-serif;
-      padding: 2rem;
-      text-align: center;
-    }
-    .container {
-      max-width: 600px;
-      margin: auto;
-      background: #32014f;
-      padding: 2rem;
-      border-radius: 12px;
-    }
-    input, button {
-      width: 100%;
-      padding: 10px;
-      margin: 1em 0;
-      border-radius: 6px;
-      border: none;
-      font-size: 1rem;
-    }
-    button {
-      background-color: #00ffcc;
-      color: #1b0036;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .friends {
-      background: #24004c;
-      padding: 1em;
-      margin-top: 1em;
-      border-radius: 8px;
-      text-align: left;
-    }
-  </style>
 </head>
 <body>
+  <img src="../assets/images/no bg.png" alt="ETH Logo" class="eth-logo eth-logo-left">
+  <img src="../assets/images/no bg.png" alt="ETH Logo" class="eth-logo eth-logo-right">
   <div class="container">
-    <h1>Your Referral Link</h1>
+    <h1><img src="../assets/images/no bg.png" alt="ETH Logo" class="header-logo">Your Referral Link</h1>
     <input type="text" id="referralLink" readonly>
     <button onclick="copyReferral()">Copy Referral Link</button>
 
@@ -54,7 +20,7 @@
       <ul id="friendList"></ul>
     </div>
 
-    <p id="referralBonus" style="margin-top: 1em;"></p>
+    <p id="referralBonus"></p>
   </div>
 
   <script>

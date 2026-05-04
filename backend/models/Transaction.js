@@ -75,7 +75,7 @@ const transactionSchema = new mongoose.Schema({
 transactionSchema.index({ user: 1, createdAt: -1 });
 transactionSchema.index({ user: 1, type: 1 });
 transactionSchema.index({ type: 1, status: 1 });
-transactionSchema.index({ txHash: 1 });
+transactionSchema.index({ txHash: 1 }, { sparse: true });
 
 // Virtual for formatted amount
 transactionSchema.virtual('formattedAmount').get(function() {

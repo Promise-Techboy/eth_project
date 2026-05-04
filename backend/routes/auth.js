@@ -141,6 +141,7 @@ router.post('/login', validateLogin, async (req, res, next) => {
         balance: user.balance,
         avatar: user.avatar,
         theme: user.theme,
+        isAdmin: user.isAdmin,
         referralCode: user.referralCode
       }
     });

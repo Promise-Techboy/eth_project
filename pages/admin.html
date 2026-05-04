@@ -6,6 +6,61 @@
     <title>Admin Dashboard - ETH Miner</title>
     <link rel="stylesheet" href="../src/styles/common.css">
     <style>
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .login-box {
+            background: linear-gradient(135deg, #1b0036 0%, #2a0052 100%);
+            padding: 2rem;
+            border-radius: 15px;
+            border: 2px solid #00ffcc;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+        .login-box h2 {
+            color: #00ffcc;
+            margin-bottom: 1.5rem;
+        }
+        .login-box input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 1rem;
+            border: 1px solid #00ffcc;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            font-size: 1rem;
+        }
+        .login-box button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #00ffcc 0%, #00cc99 100%);
+            border: none;
+            border-radius: 8px;
+            color: #1b0036;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .login-box button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 204, 0.4);
+        }
+        .error-msg {
+            color: #ff6b6b;
+            margin-bottom: 1rem;
+            display: none;
+        }
         body {
             background: linear-gradient(135deg, #1b0036 0%, #2a0052 100%);
             color: #fff;
@@ -90,7 +145,7 @@
 
         .user-list {
             max-height: 400px;
-            overflow-y: auto;
+            overflow-y: auto;          
         }
 
         .user-item {
@@ -172,6 +227,32 @@
     <link rel="icon" type="image/png" href="../assets/images/no bg.png">
 </head>
 <body>
+    <!-- Login Overlay -->
+    <div id="loginOverlay" class="login-overlay">
+        <div class="login-box">
+            <h2>Admin Login</h2>
+            <p id="loginError" class="error-msg"></p>
+            <input type="text" id="adminUsername" placeholder="Username">
+            <input type="password" id="adminPassword" placeholder="Password">
+            <button onclick="adminLogin()">Login</button>
+        </div>
+    </div>
+
+    <!-- Adjust ETH Modal -->
+    <div id="adjustEthModal" class="login-overlay" style="display: none;">
+        <div class="login-box">
+            <h2>Adjust User ETH</h2>
+            <p>User: <span id="adjustUsername" style="color: #00ffcc;"></span></p>
+            <p>Current Balance: <span id="currentBalance" style="color: #00ffcc;"></span> ETH</p>
+            <p>Total Mined: <span id="currentMined" style="color: #00ffcc;"></span> ETH</p>
+            <p id="adjustError" class="error-msg"></p>
+            <input type="hidden" id="adjustUserId">
+            <input type="number" id="ethAmount" placeholder="Amount (positive to add, negative to reduce)" step="0.000001">
+            <button onclick="adjustUserEth()">Confirm</button>
+            <button onclick="closeAdjustEthModal()" style="margin-top: 0.5rem; background: #666;">Cancel</button>
+        </div>
+    </div>
+
     <div class="admin-container">
         <div class="admin-header">
             <h1>Admin Dashboard</h1>
@@ -238,42 +319,61 @@
         const API_BASE = 'http://localhost:3000/api';
         let authToken = localStorage.getItem('adminToken');
 
-        // Check admin access
+        // Admin login function
+        async function adminLogin() {
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            const errorMsg = document.getElementById('loginError');
+            
+            if (!username || !password) {
+                errorMsg.textContent = 'Please enter username and password';
+                errorMsg.style.display = 'block';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    errorMsg.textContent = data.error || 'Login failed';
+                    errorMsg.style.display = 'block';
+                    return;
+                }
+                
+                if (!data.user.isAdmin) {
+                    errorMsg.textContent = 'Admin access required';
+                    errorMsg.style.display = 'block';
+                    return;
+                }
+                
+                authToken = data.token;
+                localStorage.setItem('adminToken', authToken);
+                localStorage.setItem('ethUser', username);
+                
+                // Hide login overlay
+                document.getElementById('loginOverlay').style.display = 'none';
+                
+                // Load dashboard data
+                loadDashboardData();
+                loadSystemInfo();
+                
+            } catch (error) {
+                errorMsg.textContent = 'Cannot connect to server';
+                errorMsg.style.display = 'block';
+            }
+        }
+
+        // Check admin access on page load
         async function checkAdminAccess() {
             if (!authToken) {
-                const username = prompt('Enter admin username:');
-                const password = prompt('Enter admin password:');
-                
-                try {
-                    const response = await fetch(`${API_BASE}/auth/login`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ username, password })
-                    });
-                    
-                    const data = await response.json();
-                    
-                    if (!response.ok) {
-                        alert(data.error || 'Login failed');
-                        window.location.href = '../index.html';
-                        return false;
-                    }
-                    
-                    if (!data.user.isAdmin) {
-                        alert('Admin access required');
-                        window.location.href = '../index.html';
-                        return false;
-                    }
-                    
-                    authToken = data.token;
-                    localStorage.setItem('adminToken', authToken);
-                    localStorage.setItem('ethUser', username);
-                    return true;
-                } catch (error) {
-                    alert('Cannot connect to server. Make sure backend is running on port 3000');
-                    window.location.href = '../index.html';
-                    return false;
-                }
+                document.getElementById('loginOverlay').style.display = 'flex';
+                return false;
             }
             
             // Verify token is still valid
@@ -284,7 +384,8 @@
                 
                 if (!response.ok) {
                     localStorage.removeItem('adminToken');
-                    return checkAdminAccess();
+                    document.getElementById('loginOverlay').style.display = 'flex';
+                    return false;
                 }
                 
                 const data = await response.json();
@@ -294,10 +395,12 @@
                     return false;
                 }
                 
+                document.getElementById('loginOverlay').style.display = 'none';
                 return true;
             } catch (error) {
                 localStorage.removeItem('adminToken');
-                return checkAdminAccess();
+                document.getElementById('loginOverlay').style.display = 'flex';
+                return false;
             }
         }
 
@@ -361,6 +464,7 @@
                             <span class="user-balance">${user.balance.toFixed(6)} ETH</span>
                             <span>Mined: ${user.totalMined.toFixed(6)} ETH</span>
                             <span>Sessions: ${user.miningSessions}</span>
+                            <button class="btn btn-primary" style="margin-top: 0.5rem; padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="showAdjustEthModal('${user.id}', '${user.username}', ${user.balance}, ${user.totalMined})">Adjust ETH</button>
                         </div>
                     </div>
                 `).join('');
@@ -412,6 +516,80 @@
         function adminLogout() {
             localStorage.removeItem('adminToken');
             window.location.href = '../index.html';
+        }
+
+        // Adjust ETH Modal
+        function showAdjustEthModal(userId, username, currentBalance, currentMined) {
+            const modal = document.getElementById('adjustEthModal');
+            document.getElementById('adjustUserId').value = userId;
+            document.getElementById('adjustUsername').textContent = username;
+            document.getElementById('currentBalance').textContent = currentBalance.toFixed(6);
+            document.getElementById('currentMined').textContent = currentMined.toFixed(6);
+            document.getElementById('ethAmount').value = '';
+            document.getElementById('adjustError').textContent = '';
+            modal.style.display = 'flex';
+        }
+
+        function closeAdjustEthModal() {
+            document.getElementById('adjustEthModal').style.display = 'none';
+        }
+
+        async function adjustUserEth() {
+            const userId = document.getElementById('adjustUserId').value;
+            const amount = parseFloat(document.getElementById('ethAmount').value);
+            const adjustError = document.getElementById('adjustError');
+            
+            if (isNaN(amount) || amount === 0) {
+                adjustError.textContent = 'Please enter a valid amount (positive to add, negative to reduce)';
+                adjustError.style.display = 'block';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/admin/users/${userId}`, {
+                    method: 'PUT',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ addMined: amount })
+                });
+
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    adjustError.textContent = data.error || 'Failed to adjust ETH';
+                    adjustError.style.display = 'block';
+                    return;
+                }
+
+                closeAdjustEthModal();
+                loadUsersList();
+                loadDashboardData();
+                showToast(`Successfully ${amount > 0 ? 'added' : 'reduced'} ${Math.abs(amount)} ETH`, 'success');
+            } catch (error) {
+                adjustError.textContent = 'Server error: ' + error.message;
+                adjustError.style.display = 'block';
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.textContent = message;
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 12px 24px;
+                background: ${type === 'success' ? '#00ffcc' : type === 'error' ? '#ff6b6b' : '#0099ff'};
+                color: ${type === 'success' ? '#000' : '#fff'};
+                border-radius: 8px;
+                z-index: 2000;
+                animation: slideIn 0.3s ease;
+            `;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
         }
     </script>
 </body>

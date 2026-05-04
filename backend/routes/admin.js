@@ -2,9 +2,6 @@
  * Admin Routes
  * Administrative functions and analytics
  */
- * Admin Routes
- * Administrative functions and analytics
- */
 
 const express = require('express');
 const User = require('../models/User');
@@ -195,7 +192,7 @@ router.get('/users/:id', auth, requireAdmin, async (req, res, next) => {
 // PUT /api/admin/users/:id
 router.put('/users/:id', auth, requireAdmin, async (req, res, next) => {
   try {
-    const { isActive, isAdmin, balance, addBalance } = req.body;
+    const { isActive, isAdmin, balance, addBalance, addMined } = req.body;
     const updates = {};
 
     if (typeof isActive === 'boolean') updates.isActive = isActive;
@@ -214,6 +211,13 @@ router.put('/users/:id', auth, requireAdmin, async (req, res, next) => {
       user.balance = parseFloat(balance);
     }
 
+    // Handle mined ETH adjustments
+    if (addMined) {
+      user.totalMined += parseFloat(addMined);
+      // Optionally, also update balance if desired:
+      // user.balance += parseFloat(addMined);
+    }
+
     // Apply other updates
     Object.assign(user, updates);
     await user.save();
@@ -224,6 +228,7 @@ router.put('/users/:id', auth, requireAdmin, async (req, res, next) => {
         id: user._id,
         username: user.username,
         balance: user.balance,
+        totalMined: user.totalMined,
         isActive: user.isActive,
         isAdmin: user.isAdmin
       }
@@ -290,6 +295,35 @@ router.get('/transactions', auth, requireAdmin, async (req, res, next) => {
         createdAt: t.createdAt,
         completedAt: t.completedAt
       })),
+      pagination: {
+        total,
+        page: parseInt(page),
+        limit: parseInt(limit),
+        pages: Math.ceil(total / parseInt(limit))
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// GET /api/admin/transactions (paginated)
+router.get('/transactions', auth, requireAdmin, async (req, res, next) => {
+  try {
+    const { page = 1, limit = 20, userId, type, status, sortBy = 'createdAt', sortOrder = 'desc' } = req.query;
+    const query = {};
+    if (userId) query.user = userId;
+    if (type) query.type = type;
+    if (status) query.status = status;
+    const skip = (parseInt(page) - 1) * parseInt(limit);
+    const sort = { [sortBy]: sortOrder === 'asc' ? 1 : -1 };
+    const transactions = await Transaction.find(query)
+      .sort(sort)
+      .skip(skip)
+      .limit(parseInt(limit));
+    const total = await Transaction.countDocuments(query);
+    res.json({
+      transactions,
       pagination: {
         total,
         page: parseInt(page),

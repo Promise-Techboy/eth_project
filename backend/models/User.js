@@ -118,10 +118,11 @@ const userSchema = new mongoose.Schema({
   toObject: { virtuals: true }
 });
 
-// Index for faster queries
-userSchema.index({ username: 1 });
-userSchema.index({ email: 1 });
-userSchema.index({ referralCode: 1 });
+// Indexes for faster queries
+// Note: username, email and referralCode already have unique indexes from the schema definition
+userSchema.index({ isAdmin: 1, isActive: 1 });
+userSchema.index({ totalMined: -1 });
+userSchema.index({ createdAt: -1 });
 
 // Hash password before saving
 userSchema.pre('save', async function(next) {

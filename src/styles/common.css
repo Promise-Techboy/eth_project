@@ -548,3 +548,103 @@ select:focus {
     max-width: 90%;
   }
 }
+
+/* ========================================
+   Loading Spinner
+   ======================================== */
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(0, 255, 204, 0.2);
+  border-top-color: #00ffcc;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 20px auto;
+}
+
+.spinner-small {
+  width: 20px;
+  height: 20px;
+  border-width: 2px;
+  margin: 0;
+}
+
+.spinner-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.loading-text {
+  text-align: center;
+  color: var(--color-muted-text);
+  margin-top: 10px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ========================================
+   Confirmation Dialog
+   ======================================== */
+
+.confirm-dialog {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10000;
+}
+
+.confirm-dialog-content {
+  background: linear-gradient(135deg, var(--color-primary-dark), var(--color-primary-medium));
+  padding: 2rem;
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--color-accent);
+  text-align: center;
+  max-width: 400px;
+}
+
+.confirm-dialog-content h3 {
+  color: var(--color-accent);
+  margin-bottom: 1rem;
+}
+
+.confirm-dialog-content p {
+  margin-bottom: 1.5rem;
+  color: var(--color-light-text);
+}
+
+.confirm-dialog-buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.confirm-dialog-buttons .btn {
+  min-width: 100px;
+}
+
+.btn-confirm {
+  background: linear-gradient(135deg, var(--color-success), var(--color-accent-dark));
+  color: var(--color-dark-text);
+}
+
+.btn-cancel {
+  background: var(--color-muted-text);
+  color: var(--color-light-text);
+}
