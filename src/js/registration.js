@@ -14,12 +14,19 @@ function validateRegistrationField(fieldName) {
     return validation.isValid;
 }
 
-function signup() {
+async function signup() {
     const username = document.getElementById('username').value.trim();
+    const email = document.getElementById('email').value.trim();
     const password = document.getElementById('password').value.trim();
+    const referralCode = getQueryParam('ref');
 
     // Validate username
     if (!validateRegistrationField('username')) {
+        return;
+    }
+
+    // Validate email
+    if (!validateRegistrationField('email')) {
         return;
     }
 
@@ -28,7 +35,20 @@ function signup() {
         return;
     }
 
-    // Check if username already exists
+    const response = await API_MODULE.register({ username, email, password, referralCode });
+    if (response && response.token) {
+        setAuthToken(response.token);
+        localStorage.setItem(CONFIG.STORAGE_KEYS.ETH_USER, response.user.username);
+        localStorage.setItem(CONFIG.STORAGE_KEYS.ETH_EMAIL, response.user.email || '');
+
+        showToast('Sign up successful! Redirecting...', 'success');
+        setTimeout(() => {
+            window.location.href = 'eth-dashboard.html';
+        }, 1500);
+        return;
+    }
+
+    // Fallback to local registration if backend is unavailable
     const existingUser = localStorage.getItem(username);
     if (existingUser) {
         document.getElementById('username-error').textContent = 'Username already exists. Please choose a different one.';
@@ -36,20 +56,13 @@ function signup() {
         return;
     }
 
-    // Store user credentials with encryption
     const encryptedPassword = encryptData(password);
     localStorage.setItem(username, JSON.stringify({ password: encryptedPassword }));
-
-    // Set initial balance to 0
     localStorage.setItem('eth_balance_' + username, '0');
-
-    // Create user profile
-    createUserProfile(username, { theme: 'dark', notifications: true });
-
-    // Set user as logged in
+    createUserProfile(username, { theme: 'dark', notifications: true, email });
     localStorage.setItem(CONFIG.STORAGE_KEYS.ETH_USER, username);
+    localStorage.setItem(CONFIG.STORAGE_KEYS.ETH_EMAIL, email);
 
-    // Add registration transaction
     addTransaction(username, {
         type: 'registration',
         amount: 0,
@@ -62,3 +75,20 @@ function signup() {
         window.location.href = 'eth-dashboard.html';
     }, 1500);
 }
+
+function getQueryParam(name) {
+    const params = new URLSearchParams(window.location.search);
+    return params.get(name);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    const referrer = getQueryParam('ref');
+    if (referrer) {
+        const info = document.getElementById('referrer-info');
+        if (info) {
+            info.textContent = `Referred by: ${referrer}`;
+            info.style.margin = '0 0 1rem';
+            info.style.color = '#8eedff';
+        }
+    }
+});

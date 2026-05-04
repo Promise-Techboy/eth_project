@@ -14,7 +14,7 @@
     return validation.isValid;
 }
 
-function login() {
+async function login() {
     const username = document.getElementById('username').value.trim();
     const password = document.getElementById('password').value;
 
@@ -26,6 +26,21 @@ function login() {
         return;
     }
 
+    const response = await API_MODULE.login({ username, password });
+    if (response && response.token) {
+        setAuthToken(response.token);
+        localStorage.setItem(CONFIG.STORAGE_KEYS.ETH_USER, response.user.username);
+        localStorage.setItem(CONFIG.STORAGE_KEYS.ETH_EMAIL, response.user.email || '');
+
+        showToast('Login successful! Redirecting...', 'success');
+        setTimeout(() => {
+            window.location.href = 'eth-dashboard.html';
+        }, 1000);
+
+        return;
+    }
+
+    // Fallback to local login if backend is unavailable
     const storedUser = localStorage.getItem(username);
     if (!storedUser) {
         document.getElementById('username-error').textContent = 'Username not found. Please sign up first.';
@@ -36,7 +51,7 @@ function login() {
     try {
         const userData = JSON.parse(storedUser);
         const storedPassword = decryptData(userData.password);
-        
+
         if (storedPassword !== password) {
             document.getElementById('password-error').textContent = 'Incorrect password.';
             document.getElementById('password-error').style.display = 'block';
@@ -48,7 +63,6 @@ function login() {
         return;
     }
 
-    // Successful login
     localStorage.setItem(CONFIG.STORAGE_KEYS.ETH_USER, username);
     updateUserProfile(username, { lastLogin: new Date().toISOString() });
 

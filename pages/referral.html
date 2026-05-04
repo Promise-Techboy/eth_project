@@ -5,7 +5,6 @@
   <title>Referral Page</title>
   <link rel="stylesheet" href="../src/styles/referral.css">
   <link rel="icon" type="image/png" href="../assets/images/no bg.png">
-  <script src="https://cdn.jsdelivr.net/npm/web3@latest/dist/web3.min.js"></script>
 </head>
 <body>
   <img src="../assets/images/no bg.png" alt="ETH Logo" class="eth-logo eth-logo-left">
@@ -15,6 +14,13 @@
     <input type="text" id="referralLink" readonly>
     <button onclick="copyReferral()">Copy Referral Link</button>
 
+    <div class="referral-summary">
+      <p>Referral username: <strong id="referralOwner"></strong></p>
+      <p>Email verification status: <strong id="referralStatus"></strong></p>
+      <p id="verificationAlert" style="margin:0.75rem 0 0;color:#a8f7d6;"></p>
+      <button id="verifyEmailButton" onclick="verifyEmail()" style="display:none;margin-top:0.75rem;">Verify Email</button>
+    </div>
+
     <div class="friends">
       <h3>Referred Friends</h3>
       <ul id="friendList"></ul>
@@ -23,52 +29,88 @@
     <p id="referralBonus"></p>
   </div>
 
+  <script src="../src/js/config.js"></script>
+  <script src="../src/js/utils.js"></script>
+  <script src="../src/js/api.js"></script>
+  <script src="../src/js/session.js"></script>
   <script>
-    let userAccount;
-
     async function initReferralPage() {
-      if (typeof window.ethereum === 'undefined') {
-        alert("Please install MetaMask to use referral features.");
+      const username = localStorage.getItem(CONFIG.STORAGE_KEYS.ETH_USER);
+      const token = getAuthToken();
+
+      if (!username || !token) {
+        window.location.href = 'login.html';
         return;
       }
 
-      const accounts = await ethereum.request({ method: 'eth_requestAccounts' });
-      userAccount = accounts[0];
-      const referralLink = `${window.location.origin}/?ref=${userAccount}`;
+      const profileResponse = await API_MODULE.fetchUserProfile(token);
+      const user = profileResponse && profileResponse.user ? profileResponse.user : null;
+      const verified = user ? user.emailVerified : false;
+      const referralLink = `${window.location.origin}/pages/registration.html?ref=${encodeURIComponent(username)}`;
+
       document.getElementById('referralLink').value = referralLink;
+      document.getElementById('referralOwner').textContent = username;
+      document.getElementById('referralStatus').textContent = verified ? 'Verified' : 'Unverified';
+      document.getElementById('verificationAlert').textContent = verified ? 'Your email is verified and your referral link is ready to share.' : 'Please verify your email before sharing your referral link.';
+      document.getElementById('verifyEmailButton').style.display = verified ? 'none' : 'inline-block';
 
-      const referrals = JSON.parse(localStorage.getItem('referrals_' + userAccount)) || [];
-      const friendList = document.getElementById('friendList');
-      friendList.innerHTML = '';
+      loadReferralFriends(token);
+    }
 
-      referrals.forEach(friend => {
-        const li = document.createElement('li');
-        li.textContent = friend;
-        friendList.appendChild(li);
-      });
+    async function loadReferralFriends(token) {
+      try {
+        const response = await fetch('/api/user/referrals', {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        });
 
-      // If 10 referrals, reward with 3 ETH
-      if (referrals.length >= 10) {
-        const currentBalance = parseFloat(localStorage.getItem('ethBalance') || '0');
-        if (!localStorage.getItem('bonusGiven')) {
-          const newBalance = currentBalance + 3;
-          localStorage.setItem('ethBalance', newBalance.toFixed(6));
-          localStorage.setItem('bonusGiven', 'true');
-          document.getElementById('referralBonus').textContent = "🎉 You've earned 3 ETH for 10 referrals!";
-        } else {
-          document.getElementById('referralBonus').textContent = "Referral bonus already added.";
+        if (!response.ok) {
+          throw new Error('Unable to load referral friends');
         }
+
+        const data = await response.json();
+        const friendList = document.getElementById('friendList');
+        friendList.innerHTML = '';
+
+        if (data.referrals && data.referrals.length > 0) {
+          data.referrals.forEach(friend => {
+            const li = document.createElement('li');
+            li.textContent = `${friend.username} (${new Date(friend.joinedAt).toLocaleDateString()})`;
+            friendList.appendChild(li);
+          });
+        } else {
+          friendList.innerHTML = '<li>No referred friends yet.</li>';
+        }
+      } catch (error) {
+        console.error('Referral load error:', error);
+        document.getElementById('friendList').innerHTML = '<li>Unable to load referrals.</li>';
       }
     }
 
-    function copyReferral() {
+    async function copyReferral() {
       const link = document.getElementById('referralLink').value;
-      navigator.clipboard.writeText(link).then(() => {
-        alert("Referral link copied to clipboard.");
-      });
+      await navigator.clipboard.writeText(link);
+      showToast('Referral link copied to clipboard!', 'success');
     }
 
-    window.onload = initReferralPage;
+    async function verifyEmail() {
+      const token = getAuthToken();
+      if (!token) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      const response = await API_MODULE.verifyEmail(token);
+      if (response && response.emailVerified) {
+        document.getElementById('referralStatus').textContent = 'Verified';
+        document.getElementById('verificationAlert').textContent = 'Your email is verified and your referral link is ready to share.';
+        document.getElementById('verifyEmailButton').style.display = 'none';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initReferralPage);
   </script>
 </body>
 </html>

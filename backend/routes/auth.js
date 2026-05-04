@@ -45,12 +45,17 @@ router.post('/register', validateRegistration, async (req, res, next) => {
     // Check if registering as admin
     const isAdmin = adminSecret === ADMIN_SECRET;
 
-    // Check referral code
+    // Check referral code or username
     let referredBy = null;
     if (referralCode) {
-      referredBy = await User.findOne({ referralCode });
+      referredBy = await User.findOne({
+        $or: [
+          { referralCode: referralCode },
+          { username: referralCode }
+        ]
+      });
       if (!referredBy) {
-        return res.status(400).json({ error: 'Invalid referral code' });
+        return res.status(400).json({ error: 'Invalid referral code or username' });
       }
     }
 
@@ -92,6 +97,7 @@ router.post('/register', validateRegistration, async (req, res, next) => {
         id: user._id,
         username: user.username,
         email: user.email,
+        emailVerified: user.emailVerified,
         balance: user.balance,
         avatar: user.avatar,
         referralCode: user.referralCode
@@ -138,6 +144,7 @@ router.post('/login', validateLogin, async (req, res, next) => {
         id: user._id,
         username: user.username,
         email: user.email,
+        emailVerified: user.emailVerified,
         balance: user.balance,
         avatar: user.avatar,
         theme: user.theme,
@@ -173,9 +180,31 @@ router.get('/verify', auth, async (req, res) => {
         balance: user.balance,
         avatar: user.avatar,
         theme: user.theme,
-        isAdmin: user.isAdmin
+        isAdmin: user.isAdmin,
+        emailVerified: user.emailVerified
       }
     });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST /api/auth/verify-email
+router.post('/verify-email', auth, async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    if (user.emailVerified) {
+      return res.json({ message: 'Email already verified' });
+    }
+
+    user.emailVerified = true;
+    await user.save();
+
+    res.json({ message: 'Email verified successfully', emailVerified: true });
   } catch (error) {
     next(error);
   }

@@ -1,6 +1,8 @@
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   let mining = false;
   let intervalId;
+  let username = localStorage.getItem(CONFIG.STORAGE_KEYS.ETH_USER) || 'Guest';
+  let userEmail = localStorage.getItem(CONFIG.STORAGE_KEYS.ETH_EMAIL) || '';
   const ethEarnedEl = document.getElementById('ethEarned');
   const ethPriceEl = document.getElementById('ethPrice');
   const usdValueEl = document.getElementById('usdValue');
@@ -12,8 +14,49 @@ document.addEventListener('DOMContentLoaded', () => {
   const withdrawAddressInput = document.getElementById('walletAddress');
   const withdrawAmountInput = document.getElementById('withdrawAmount');
   const fallingContainer = document.querySelector('.falling-background');
-  const username = localStorage.getItem(CONFIG.STORAGE_KEYS.ETH_USER) || 'Guest';
-  const userEmail = localStorage.getItem(CONFIG.STORAGE_KEYS.ETH_EMAIL) || '';
+  const miningLogo = document.querySelector('.eth-logo');
+
+  async function initializeDashboard() {
+    const token = getAuthToken();
+    const storedUsername = localStorage.getItem(CONFIG.STORAGE_KEYS.ETH_USER);
+    const storedEmail = localStorage.getItem(CONFIG.STORAGE_KEYS.ETH_EMAIL);
+
+    if (token && !storedUsername) {
+      const profileData = await API_MODULE.fetchUserProfile(token);
+      if (profileData && profileData.user) {
+        username = profileData.user.username;
+        userEmail = profileData.user.email || profileData.user.username;
+        localStorage.setItem(CONFIG.STORAGE_KEYS.ETH_USER, username);
+        localStorage.setItem(CONFIG.STORAGE_KEYS.ETH_EMAIL, profileData.user.email || '');
+      } else {
+        window.location.href = 'login.html';
+        return;
+      }
+    } else {
+      username = storedUsername || username;
+      userEmail = storedEmail || username;
+    }
+
+    if (!username || username === 'Guest') {
+      if (!getAuthToken()) {
+        window.location.href = 'login.html';
+        return;
+      }
+    }
+
+    walletNameEl.textContent = `Wallet: ${sanitizeInput(username)}`;
+    userEmailEl.textContent = `User: ${sanitizeInput(userEmail)}`;
+
+    loadDashboardAvatar();
+    updateDisplay();
+    updateETHPrice();
+    setInterval(updateETHPrice, CONFIG.API.PRICE_UPDATE_INTERVAL);
+    startFallingAnimation();
+    initEventListeners();
+  }
+
+  await initializeDashboard();
+
   window.goToDeposit = function () {
     window.location.href = 'deposit-eth.html';
   };
@@ -269,10 +312,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (onCancel) onCancel();
     });
   }
-    closeWithdrawPopup();
-    showToast(`Successfully withdrew ${formatETH(amount)} ETH to ${sanitizeInput(address)}`, 'success');
-    updateETHPrice();
-  }
 
   function initEventListeners() {
     miningLogo.addEventListener('click', toggleMining);
@@ -303,12 +342,6 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
   }
-
-  updateDisplay();
-  updateETHPrice();
-  setInterval(updateETHPrice, CONFIG.API.PRICE_UPDATE_INTERVAL);
-  startFallingAnimation();
-  initEventListeners();
 });
 
 // Spinner helpers

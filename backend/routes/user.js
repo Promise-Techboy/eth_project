@@ -42,6 +42,7 @@ router.get('/profile', auth, async (req, res, next) => {
         id: user._id,
         username: user.username,
         email: user.email,
+        emailVerified: user.emailVerified,
         avatar: user.avatar,
         balance: user.balance,
         totalMined: user.totalMined,

@@ -28,6 +28,10 @@ const userSchema = new mongoose.Schema({
       message: 'Please provide a valid email'
     }
   },
+  emailVerified: {
+    type: Boolean,
+    default: false
+  },
   password: {
     type: String,
     required: [true, 'Password is required'],

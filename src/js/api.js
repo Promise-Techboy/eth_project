@@ -114,9 +114,6 @@ const API_MODULE = (() => {
       if (!isValidUsername(credentials.username)) {
         throw new Error(CONFIG.ERRORS.INVALID_USERNAME);
       }
-      if (!isValidEmail(credentials.email)) {
-        throw new Error(CONFIG.ERRORS.INVALID_EMAIL);
-      }
       if (!isValidPassword(credentials.password)) {
         throw new Error(CONFIG.ERRORS.INVALID_PASSWORD);
       }
@@ -128,8 +125,7 @@ const API_MODULE = (() => {
         },
         body: JSON.stringify({
           username: sanitizeInput(credentials.username),
-          email: sanitizeInput(credentials.email),
-          password: credentials.password, // Never log or expose this
+          password: credentials.password,
         }),
       });
 
@@ -270,6 +266,61 @@ const API_MODULE = (() => {
     }
   }
 
+  async function updateUserProfile(updates, token) {
+    try {
+      if (!token) {
+        throw new Error('No authentication token provided');
+      }
+
+      const response = await fetch('/api/user/profile', {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(updates),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to update profile');
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Update profile error:', error);
+      showToast(error.message || CONFIG.ERRORS.NETWORK_ERROR, 'error');
+      return null;
+    }
+  }
+
+  async function verifyEmail(token) {
+    try {
+      if (!token) {
+        throw new Error('No authentication token provided');
+      }
+
+      const response = await fetch('/api/auth/verify-email', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Email verification failed');
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Verify email error:', error);
+      showToast(error.message || CONFIG.ERRORS.NETWORK_ERROR, 'error');
+      return null;
+    }
+  }
+
   // Public API
   return {
     fetchETHPrice,
@@ -278,5 +329,7 @@ const API_MODULE = (() => {
     register,
     processDeposit,
     requestWithdrawal,
+    updateUserProfile,
+    verifyEmail,
   };
 })();

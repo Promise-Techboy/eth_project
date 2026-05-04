@@ -17,6 +17,11 @@
             <div class="error-message" id="username-error"></div>
         </div>
         <div class="form-group">
+            <input type="email" id="email" placeholder="Enter your email" onblur="validateRegistrationField('email')"/>
+            <div class="error-message" id="email-error"></div>
+        </div>
+        <div id="referrer-info" class="referrer-info"></div>
+        <div class="form-group">
             <input type="password" id="password" placeholder="Enter password" onblur="validateRegistrationField('password')"/>
             <div class="error-message" id="password-error"></div>
         </div>
@@ -26,6 +31,7 @@
     </div>
     <script src="../src/js/config.js"></script>
     <script src="../src/js/utils.js"></script>
+    <script src="../src/js/api.js"></script>
     <script src="../src/js/registration.js"></script>
 </body>
 </html>

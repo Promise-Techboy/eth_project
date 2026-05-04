@@ -237,21 +237,46 @@
 
     <script src="../src/js/config.js"></script>
     <script src="../src/js/utils.js"></script>
+    <script src="../src/js/api.js"></script>
     <script src="../src/js/session.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            loadProfileData();
+        document.addEventListener('DOMContentLoaded', async function() {
+            await loadProfileData();
             loadStats();
         });
 
-        function loadProfileData() {
-            const username = localStorage.getItem(CONFIG.STORAGE_KEYS.ETH_USER);
-            if (!username) {
+        async function loadProfileData() {
+            let username = localStorage.getItem(CONFIG.STORAGE_KEYS.ETH_USER);
+            const token = getAuthToken();
+            let profile = null;
+
+            if (token) {
+                const response = await API_MODULE.fetchUserProfile(token);
+                if (response && response.user) {
+                    const user = response.user;
+                    profile = {
+                        username: user.username,
+                        email: user.email,
+                        avatar: user.avatar,
+                        theme: user.theme || 'dark',
+                        notifications: user.notifications !== false,
+                        lastLogin: user.lastLogin || new Date().toISOString(),
+                        createdAt: user.createdAt || new Date().toISOString()
+                    };
+                    username = user.username;
+                    localStorage.setItem(CONFIG.STORAGE_KEYS.ETH_USER, username);
+                    localStorage.setItem(CONFIG.STORAGE_KEYS.ETH_EMAIL, user.email || '');
+                }
+            }
+
+            if (!profile && username) {
+                profile = getUserProfile(username) || createUserProfile(username);
+            }
+
+            if (!profile) {
                 window.location.href = 'login.html';
                 return;
             }
-
-            const profile = getUserProfile(username) || createUserProfile(username);
 
             document.getElementById('profileUsername').textContent = username;
             document.getElementById('username').value = username;
@@ -296,7 +321,7 @@
          * Handle avatar file upload
          * @param {Event} event - File input change event
          */
-        function handleAvatarUpload(event) {
+        async function handleAvatarUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
 
@@ -313,11 +338,16 @@
             }
 
             const reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = async function(e) {
                 const username = localStorage.getItem(CONFIG.STORAGE_KEYS.ETH_USER);
                 const avatarData = e.target.result;
-                
-                // Save avatar to profile
+                const token = getAuthToken();
+
+                if (token) {
+                    await API_MODULE.updateUserProfile({ avatar: avatarData }, token);
+                }
+
+                // Save avatar locally
                 updateUserProfile(username, { avatar: avatarData });
                 
                 // Update display
@@ -330,7 +360,18 @@
             reader.readAsDataURL(file);
         }
 
-        function loadStats() {
+        async function loadStats() {
+            const token = getAuthToken();
+            if (token) {
+                const response = await API_MODULE.fetchUserProfile(token);
+                if (response && response.user) {
+                    document.getElementById('totalMined').textContent = formatETH(response.user.totalMined || 0) + ' ETH';
+                    document.getElementById('totalWithdrawn').textContent = formatETH(response.user.totalWithdrawn || 0) + ' ETH';
+                    document.getElementById('miningSessions').textContent = response.user.miningSessions || 0;
+                    return;
+                }
+            }
+
             const username = localStorage.getItem(CONFIG.STORAGE_KEYS.ETH_USER);
             const miningStats = calculateMiningStats(username);
             const history = getTransactionHistory(username);
@@ -344,10 +385,15 @@
             document.getElementById('miningSessions').textContent = miningStats.transactionCount;
         }
 
-        function saveProfile() {
+        async function saveProfile() {
             const username = localStorage.getItem(CONFIG.STORAGE_KEYS.ETH_USER);
             const theme = document.getElementById('themePreference').value;
             const notifications = document.getElementById('notifications').checked;
+            const token = getAuthToken();
+
+            if (token) {
+                await API_MODULE.updateUserProfile({ theme, notifications }, token);
+            }
 
             updateUserProfile(username, {
                 theme,
@@ -360,8 +406,12 @@
         /**
          * Remove custom avatar and revert to random cartoon avatar
          */
-        function removeAvatar() {
+        async function removeAvatar() {
             const username = localStorage.getItem(CONFIG.STORAGE_KEYS.ETH_USER);
+            const token = getAuthToken();
+            if (token) {
+                await API_MODULE.updateUserProfile({ avatar: null }, token);
+            }
             updateUserProfile(username, { avatar: null });
             document.getElementById('userAvatar').src = generateRandomAvatar(username);
             showToast('Avatar reset to default', 'success');

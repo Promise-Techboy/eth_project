@@ -109,8 +109,9 @@ function performLogout(message = 'Logged out successfully') {
  */
 function checkSessionStatus() {
   const username = localStorage.getItem(CONFIG.STORAGE_KEYS.ETH_USER);
-  
-  if (!username) {
+  const token = getAuthToken();
+
+  if (!username && !token) {
     // Redirect to login if not authenticated
     if (!window.location.href.includes('registration.html') && 
         !window.location.href.includes('login.html') && 
