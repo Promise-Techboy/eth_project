@@ -4,22 +4,93 @@
  */
 
 const express = require('express');
+const { ethers } = require('ethers');
 const User = require('../models/User');
 const Transaction = require('../models/Transaction');
 const { auth } = require('../middleware/auth');
 const { validateETHAddress, validateAmount } = require('../middleware/validation');
 
+const NODE_ENV = process.env.NODE_ENV || 'development';
 const router = express.Router();
 
 const MIN_DEPOSIT = parseFloat(process.env.MIN_DEPOSIT) || 0.5;
 const MAX_DEPOSIT = parseFloat(process.env.MAX_DEPOSIT) || 100;
 const MIN_WITHDRAWAL = parseFloat(process.env.MIN_WITHDRAWAL) || 30;
-const DEPOSIT_ADDRESS = process.env.DEPOSIT_ADDRESS || '0xd839918308157c912D51085A9eF87F5f3df82a77';
+const DEPOSIT_ADDRESS = process.env.DEPOSIT_ADDRESS;
+const ETHEREUM_RPC_URL = process.env.ETHEREUM_RPC_URL || '';
+
+if (NODE_ENV === 'production' && !ETHEREUM_RPC_URL) {
+  throw new Error('ETHEREUM_RPC_URL environment variable is required in production');
+}
+
+const provider = ETHEREUM_RPC_URL
+  ? new ethers.providers.JsonRpcProvider(ETHEREUM_RPC_URL)
+  : ethers.getDefaultProvider('mainnet');
+
+const normalizeAddress = (address) => {
+  try {
+    return ethers.utils.getAddress(address);
+  } catch (error) {
+    return null;
+  }
+};
+
+const verifyEthereumDeposit = async (txHash, expectedAddress, expectedAmount) => {
+  const normalizedAddress = normalizeAddress(expectedAddress);
+  if (!normalizedAddress) {
+    throw new Error('Invalid deposit address configuration');
+  }
+
+  if (!/^0x([A-Fa-f0-9]{64})$/.test(txHash)) {
+    throw new Error('Invalid transaction hash format');
+  }
+
+  const tx = await provider.getTransaction(txHash);
+  if (!tx) {
+    throw new Error('Transaction not found on the network');
+  }
+
+  if (!tx.to || normalizeAddress(tx.to) !== normalizedAddress) {
+    throw new Error('Transaction destination does not match deposit address');
+  }
+
+  const receipt = await provider.getTransactionReceipt(txHash);
+  if (!receipt || receipt.status !== 1 || receipt.blockNumber === null) {
+    throw new Error('Transaction not confirmed or failed');
+  }
+
+  const sentAmount = ethers.utils.parseEther(expectedAmount.toString());
+  if (!tx.value || !tx.value.eq(sentAmount)) {
+    throw new Error('Transaction amount does not match deposit amount');
+  }
+
+  return {
+    blockNumber: receipt.blockNumber,
+    confirmations: receipt.confirmations || 0,
+    from: tx.from,
+    to: tx.to,
+    hash: txHash
+  };
+};
+
+let depositAddress = DEPOSIT_ADDRESS;
+if (!depositAddress) {
+  if (NODE_ENV === 'production') {
+    throw new Error('DEPOSIT_ADDRESS environment variable is required in production');
+  }
+  console.warn('WARNING: DEPOSIT_ADDRESS is not configured. Using placeholder address in development only.');
+  depositAddress = '0xd839918308157c912D51085A9eF87F5f3df82a77';
+}
+
+const normalizedDepositAddress = normalizeAddress(depositAddress);
+if (!normalizedDepositAddress) {
+  throw new Error('Invalid DEPOSIT_ADDRESS configuration');
+}
 
 // GET /api/transaction/deposit-address
 router.get('/deposit-address', auth, (req, res) => {
   res.json({
-    address: DEPOSIT_ADDRESS,
+    address: normalizedDepositAddress,
     minDeposit: MIN_DEPOSIT,
     maxDeposit: MAX_DEPOSIT,
     network: 'Ethereum Mainnet'
@@ -29,7 +100,8 @@ router.get('/deposit-address', auth, (req, res) => {
 // POST /api/transaction/deposit
 router.post('/deposit', auth, validateAmount, async (req, res, next) => {
   try {
-    const { amount, txHash } = req.body;
+    const amount = req.amount;
+    const txHash = req.body.txHash;
 
     // Validate amount
     if (amount < MIN_DEPOSIT) {
@@ -44,32 +116,62 @@ router.post('/deposit', auth, validateAmount, async (req, res, next) => {
       });
     }
 
-    // Create pending transaction
+    if (txHash) {
+      // Prevent duplicate deposit records for same transaction hash
+      const existingTx = await Transaction.findOne({ txHash });
+      if (existingTx) {
+        return res.status(400).json({ error: 'This transaction hash has already been processed' });
+      }
+
+      const verification = await verifyEthereumDeposit(txHash, DEPOSIT_ADDRESS, amount);
+
+      const transaction = await Transaction.create({
+        user: req.user.id,
+        type: 'deposit',
+        amount,
+        netAmount: amount,
+        status: 'completed',
+        txHash,
+        description: `Deposit of ${amount} ETH`,
+        metadata: {
+          blockNumber: verification.blockNumber,
+          confirmations: verification.confirmations,
+          from: verification.from,
+          to: verification.to
+        },
+        completedAt: new Date()
+      });
+
+      const user = await User.findById(req.user.id);
+      user.balance += amount;
+      await user.save();
+
+      return res.json({
+        message: 'Deposit verified and completed',
+        transaction: {
+          id: transaction._id,
+          type: transaction.type,
+          amount: transaction.amount,
+          status: transaction.status,
+          txHash: transaction.txHash,
+          createdAt: transaction.createdAt
+        }
+      });
+    }
+
+    // Create pending transaction when no txHash is provided.
     const transaction = await Transaction.create({
       user: req.user.id,
       type: 'deposit',
       amount,
       netAmount: amount,
       status: 'pending',
-      txHash: txHash || null,
-      description: `Deposit of ${amount} ETH`
+      txHash: null,
+      description: `Deposit initiated for ${amount} ETH`
     });
 
-    // In production, you would verify the txHash on the blockchain
-    // For now, we'll auto-complete deposits (simulated)
-    if (txHash) {
-      transaction.status = 'completed';
-      transaction.completedAt = new Date();
-      await transaction.save();
-
-      // Update user balance
-      const user = await User.findById(req.user.id);
-      user.balance += amount;
-      await user.save();
-    }
-
     res.json({
-      message: txHash ? 'Deposit recorded and confirmed' : 'Deposit initiated',
+      message: 'Deposit initiated. Submit the transaction hash once the transfer is sent.',
       transaction: {
         id: transaction._id,
         type: transaction.type,
@@ -87,8 +189,8 @@ router.post('/deposit', auth, validateAmount, async (req, res, next) => {
 // POST /api/transaction/withdraw
 router.post('/withdraw', auth, validateETHAddress, validateAmount, async (req, res, next) => {
   try {
-    const { amount, address } = req.body;
-
+    const amount = req.amount;
+    const { address } = req.body;
     const user = await User.findById(req.user.id);
 
     // Check balance
@@ -107,7 +209,7 @@ router.post('/withdraw', auth, validateETHAddress, validateAmount, async (req, r
     const fee = amount * 0.01;
     const netAmount = amount - fee;
 
-    // Create transaction
+    // Create pending transaction
     const transaction = await Transaction.create({
       user: req.user.id,
       type: 'withdraw',
@@ -116,25 +218,16 @@ router.post('/withdraw', auth, validateETHAddress, validateAmount, async (req, r
       netAmount,
       status: 'pending',
       walletAddress: address,
-      description: `Withdrawal of ${amount} ETH to ${address}`
+      description: `Withdrawal requested for ${amount} ETH to ${address}`
     });
 
-    // Deduct from balance
+    // Deduct from balance immediately to reserve funds
     user.balance -= amount;
     user.totalWithdrawn += amount;
     await user.save();
 
-    // In production, you would initiate blockchain transaction here
-    // For simulation, we'll complete it
-    transaction.status = 'completed';
-    transaction.txHash = '0x' + Array(64).fill(0).map(() => 
-      Math.floor(Math.random() * 16).toString(16)
-    ).join('');
-    transaction.completedAt = new Date();
-    await transaction.save();
-
     res.json({
-      message: 'Withdrawal processed successfully',
+      message: 'Withdrawal request submitted. Awaiting admin approval.',
       transaction: {
         id: transaction._id,
         type: transaction.type,
@@ -142,7 +235,7 @@ router.post('/withdraw', auth, validateETHAddress, validateAmount, async (req, r
         fee: transaction.fee,
         netAmount: transaction.netAmount,
         status: transaction.status,
-        txHash: transaction.txHash,
+        walletAddress: transaction.walletAddress,
         createdAt: transaction.createdAt
       },
       newBalance: user.balance
